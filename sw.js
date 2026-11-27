@@ -1,0 +1,118 @@
+// Service worker: la app funciona sin cobertura con lo último que se haya visto.
+const VERSION = 'pescabadia-v5';
+const NUCLEO = [
+  './',
+  './index.html',
+  './css/app.css',
+  './js/app.js',
+  './js/ui.js',
+  './js/estado.js',
+  './js/tiempo.js',
+  './js/astro.js',
+  './js/mapa.js',
+  './js/vistas.js',
+  './js/guia.js',
+  './js/diario.js',
+  './js/captura.js',
+  './data/zonas.json',
+  './data/especies.json',
+  './data/normativa.json',
+  './data/reservas.geojson',
+  './data/modalidades.json',
+  './manifest.webmanifest',
+  './icons/icon.svg',
+];
+const LIBRERIAS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+const TESELAS = /^https:\/\/(tile\.openstreetmap\.org|www\.ign\.es|ows\.emodnet-bathymetry\.eu|ideib\.caib\.es|upload\.wikimedia\.org|thumb\.wikimedia\.org)\//;
+const PREVISION = /^https:\/\/(api|marine-api)\.open-meteo\.com\//;
+const MAX_TESELAS = 600;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches
+      .open(VERSION)
+      .then(async (c) => {
+        await Promise.allSettled(NUCLEO.map((u) => c.add(u)));
+        // Fotos de especies copiadas en la app: se guardan todas para usar la guía sin cobertura.
+        try {
+          const r = await fetch('./data/especies.json', { cache: 'no-cache' });
+          const datos = await r.json();
+          const fotos = (datos.especies || []).map((e) => e.imagen && e.imagen.local).filter(Boolean);
+          await Promise.allSettled(fotos.map((u) => c.add('./' + u)));
+        } catch (err) {
+          // Sin conexión al instalar: las fotos se guardarán a medida que se vean.
+        }
+      })
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches
+      .keys()
+      .then((claves) => Promise.all(claves.filter((k) => k.startsWith('pescabadia-') && k !== VERSION && k !== 'pescabadia-teselas').map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+async function recortar(cache, max) {
+  const claves = await cache.keys();
+  for (let i = 0; i < claves.length - max; i++) await cache.delete(claves[i]);
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = req.url;
+
+  // Previsión: siempre de la red; la app guarda su propia copia.
+  if (PREVISION.test(url)) return;
+
+  // Teselas del mapa: de la caché si ya se vieron (no se descargan zonas enteras por adelantado).
+  if (TESELAS.test(url)) {
+    e.respondWith(
+      caches.open('pescabadia-teselas').then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        try {
+          const r = await fetch(req);
+          if (r.ok || r.type === 'opaque') {
+            c.put(req, r.clone());
+            recortar(c, MAX_TESELAS);
+          }
+          return r;
+        } catch {
+          return hit || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Librerías y fuentes: caché primero.
+  if (LIBRERIAS.test(url)) {
+    e.respondWith(
+      caches.open(VERSION).then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        const r = await fetch(req);
+        if (r.ok || r.type === 'opaque') c.put(req, r.clone());
+        return r;
+      })
+    );
+    return;
+  }
+
+  // Archivos propios: red primero (para recibir datos nuevos) y caché si no hay conexión.
+  if (new URL(url).origin === self.location.origin) {
+    e.respondWith(
+      fetch(req)
+        .then((r) => {
+          if (r.ok) caches.open(VERSION).then((c) => c.put(req, r.clone()));
+          return r;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html')))
+    );
+  }
+});

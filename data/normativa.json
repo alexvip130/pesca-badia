@@ -1,0 +1,931 @@
+{
+ "actualizado": "2026-11-27",
+ "aviso": "Resumen de la pesca recreativa desde costa en Palma, Calvià y Llucmajor (aguas interiores de Baleares). Cada punto enlaza a su norma; si hay diferencias, manda la norma oficial.",
+ "secciones": [
+  {
+   "id": "pescarec",
+   "titulo": "Novedad 2026: declarar lubina y llampuga en PescaREC",
+   "puntos": [
+    {
+     "texto": "Desde el 20/03/2026, las capturas de lubina y de llampuga hechas desde costa se declaran en la app PescaREC del Ministerio en las 24 horas siguientes al fin de la jornada, tanto si te las quedas como si las sueltas.",
+     "etiqueta": "oficial",
+     "norma": "RD 214/2026 (RD 347/2011, art. 3 bis)",
+     "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-6401"
+    },
+    {
+     "texto": "Desde costa no hace falta autorización previa: solo la declaración. Si sales por la mañana y por la tarde, son dos declaraciones.",
+     "etiqueta": "oficial",
+     "norma": "Instrucciones de PescaREC v1.08",
+     "url": "https://www.mapa.gob.es/ca/pesca/temas/pesca-maritima-de-recreo/pesca-rec"
+    },
+    {
+     "texto": "La guía del Govern también pide declarar bonito, bacoreta y otros túnidos. Para estas especies en aguas interiores, la obligación no está clara en el decreto.",
+     "etiqueta": "divulgativo",
+     "norma": "Llibret de pesca recreativa 2026, p. 17",
+     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+    }
+   ]
+  },
+  {
+   "id": "licencia",
+   "titulo": "Licencia",
+   "puntos": [
+    {
+     "texto": "Obligatoria para pescar desde tierra a partir de los 14 años. Vale 3 años y también cubre el marisqueo recreativo (por ejemplo, calamar con potera).",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, arts. 2 y 3",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Tasa: 26,21 €. Gratis para mayores de 65 años y jubilados (hay que sacarla igualmente).",
+     "etiqueta": "oficial",
+     "norma": "Ficha del trámite (SIA 227214)",
+     "url": "https://www.caib.es/seucaib/es/200/personas/tramites/tramite/96401"
+    },
+    {
+     "texto": "La ficha oficial indica 16,21 € si se tramita en línea, y la guía del Govern habla de una reducción de 10 € al renovar en línea. Confírmalo al pagar.",
+     "etiqueta": "sin",
+     "norma": "Ficha del trámite y Llibret 2026, p. 6",
+     "url": "https://www.caib.es/seucaib/es/200/personas/tramites/tramite/96401"
+    },
+    {
+     "texto": "Se saca en línea con certificado digital, DNI electrónico o Cl@ve, o en persona en la Dirección General de Pesca (C/ de la Reina Constança, 4, Palma).",
+     "etiqueta": "oficial",
+     "norma": "Ficha del trámite",
+     "url": "https://www.caib.es/seucaib/es/200/personas/tramites/tramite/96401"
+    },
+    {
+     "texto": "Hay que llevarla encima. Si no la llevas, tienes 48 horas para presentarla.",
+     "etiqueta": "oficial",
+     "norma": "Ley 6/2013, régimen de infracciones",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
+    }
+   ]
+  },
+  {
+   "id": "cupos",
+   "titulo": "Cupos por persona y día",
+   "puntos": [
+    {
+     "texto": "Máximo 5 kg más el peso de una pieza, sumando todas las especies (también calamares y pulpos).",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 11; Decreto 31/2021, art. 16.3",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Por especie, fuera de las reservas marinas: lubina 1, dorada 2, dentón 2, mero 1, gitano 1. Dentro de las reservas, varias especies tienen cupo de 1 (ver «Dentro de las reservas marinas»).",
+     "etiqueta": "oficial",
+     "norma": "Resolución DG Pesca de 5/02/2025 (BOIB 18)",
+     "url": "https://intranet.caib.es/eboibfront/pdf/es/2025/18/1182410"
+    },
+    {
+     "texto": "Calamares y sepias: 10 en total. Pulpo: 3, de al menos 1 kg cada uno.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 31/2021, art. 16.2",
+     "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103"
+    },
+    {
+     "texto": "Raor: 50 por pescador. Llampuga: 5 por pescador.",
+     "etiqueta": "divulgativo",
+     "norma": "Llibret de pesca recreativa 2026, pp. 12 y 15",
+     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+    }
+   ]
+  },
+  {
+   "id": "marcaje",
+   "titulo": "Marcar la captura",
+   "puntos": [
+    {
+     "texto": "Nada más sacarlos, hay que cortar el lóbulo inferior de la cola de serviola, dentón, cabracho, mero, corvallo, gallo de San Pedro y verrugato. El corte no debe impedir medir la talla.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 12 y anexo 4",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Se mide la longitud total: de la punta de la boca al extremo de la cola. Lo que no llegue a la talla se devuelve al mar.",
+     "etiqueta": "divulgativo",
+     "norma": "Llibret de pesca recreativa 2026, pp. 9 y 12",
+     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+    }
+   ]
+  },
+  {
+   "id": "aparejos",
+   "titulo": "Cañas, anzuelos y cebos",
+   "puntos": [
+    {
+     "texto": "Máximo 2 cañas o líneas por persona, con 6 anzuelos en total entre las dos, y un solo señuelo por caña. Se permiten la caña (con o sin carrete), el volantín, la fisga y el salabre.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 8.2",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "La potera o el egi para calamar y sepia se permite como marisqueo recreativo con la misma licencia. El número máximo de poteras desde costa no está fijado.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 31/2021, arts. 5 y 14",
+     "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103"
+    },
+    {
+     "texto": "El engodo (cebar el agua) está permitido. Usar luces para atraer a los peces está prohibido; la linterna o el frontal para ver no se regulan expresamente.",
+     "etiqueta": "oficial",
+     "norma": "Ley 6/2013, art. 72.d",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
+    },
+    {
+     "texto": "Prohibido recoger gusanos, gambas, cangrejos, lapas o mejillones para usarlos de cebo. El cebo comprado en tienda no tiene problema.",
+     "etiqueta": "oficial",
+     "norma": "Ley 6/2013, arts. 66 y 75.3",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
+    },
+    {
+     "texto": "El jigging no figura entre los aparejos permitidos desde tierra; si un jig de lance cuenta como spinning es dudoso. El gancho o bichero tampoco figura en la lista: su uso desde costa es dudoso.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 8",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Prohibidos el carrete eléctrico, los palangres, las redes y vender lo que pesques.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 13.b; Ley 6/2013, art. 72",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
+    }
+   ]
+  },
+  {
+   "id": "donde",
+   "titulo": "Dónde y cuándo no se puede",
+   "puntos": [
+    {
+     "texto": "Puertos: prohibido pescar dentro de cualquier instalación portuaria y en sus canales de acceso.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 13.f",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Puerto de Palma: desde el 1/11/2026, una ordenanza de la Autoridad Portuaria prohíbe pescar desde los muelles y diques y en las aguas de su zona de servicio. Multa de 100 a 749 €.",
+     "etiqueta": "oficial",
+     "norma": "Ordenanza de convivencia cívica de la APB (BOE 271, 31/10/2026), art. 20.9",
+     "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+    },
+    {
+     "texto": "El dique del Oeste y los muelles de la Autoridad Portuaria están dentro de esa zona de servicio. Qué tramos del paseo marítimo entran depende del plano del puerto, que no se ha contrastado tramo a tramo.",
+     "etiqueta": "inferencia",
+     "norma": "Anexo I de la ordenanza de la APB",
+     "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+    },
+    {
+     "texto": "No se ha encontrado ninguna zona habilitada para pescar dentro de los puertos de la zona.",
+     "etiqueta": "sin",
+     "norma": "",
+     "url": ""
+    },
+    {
+     "texto": "Playas: prohibido pescar de 7:00 a 22:00 del 1 de mayo al 30 de septiembre. Todo el año, a menos de 100 m de bañistas.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 13.f y g",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "De noche se puede pescar desde costa, calamar incluido.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 13.h; Decreto 31/2021, art. 17.a",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "A más de 250 m de cualquier arte de pesca profesional señalizado.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, art. 13.a",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "En las ordenanzas revisadas de Palma, Calvià y Llucmajor no hay normas propias de pesca: rigen las del Govern. No se descartan bandos de temporada.",
+     "etiqueta": "oficial",
+     "norma": "Ordenanzas de Palma (2014) y Llucmajor (2020); requisitos de playas de Calvià (2022)",
+     "url": "https://intranet.caib.es/eboibfront/pdf/es/2014/69/869736"
+    }
+   ]
+  },
+  {
+   "id": "reservas",
+   "titulo": "Dentro de las reservas marinas",
+   "puntos": [
+    {
+     "texto": "Desde tierra solo se permiten caña (con o sin carrete), spinning, potera (1 por persona), volantín (hasta 6 anzuelos de más de 7 mm), fisga y salabre.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 41/2015, art. 5.1.a",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
+    },
+    {
+     "texto": "Prohibido usar pez vivo como cebo.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 41/2015",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
+    },
+    {
+     "texto": "Cupo de 1 ejemplar al día por pescador de lubina, corvallo, meros, gitano, bodión verde, merlo, sargo breado, dorada, gallo de San Pedro, dentón y cabracho.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 41/2015, anexo 2",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
+    },
+    {
+     "texto": "Tallas mayores que fuera: lubina 43, dorada 35, sargo breado 30, mero 50, gitano 53, morena y congrio 95, verrugato 35, merlo 25, chopa 20, rascacio 19 y vaca serrana 14 cm (todas en la tabla de tallas).",
+     "etiqueta": "oficial",
+     "norma": "Decreto 41/2015, anexo 3",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
+    },
+    {
+     "texto": "Prohibido capturar, entre otras: corvina, pastinaca, musolas, tembladera, caballitos y agujas de mar, centolla y pulpo de arena.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 41/2015, anexo 1",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
+    },
+    {
+     "texto": "Badia de Palma: desde tierra solo martes, viernes, sábados, domingos y festivos (la potera, todos los días), con 1 caña por pescador. En Cap Enderrocat está prohibida toda pesca.",
+     "etiqueta": "oficial",
+     "norma": "Orden de 1/09/2006 (BOIB 128)",
+     "url": "http://www.caib.es/eboibfront/pdf/VisPdf?action=VisHistoric&p_any=2006"
+    }
+   ]
+  },
+  {
+   "id": "protegidas",
+   "titulo": "Especies que no se pueden pescar",
+   "puntos": [
+    {
+     "texto": "Si sale alguna de estas, se devuelve al mar: caballitos de mar, pez obispo, pastinaca, angelotes, peces guitarra, tiburones protegidos (marrajo, peregrino, martillo, zorro…) y varias rayas. La lista cambia; consúltala en la guía oficial.",
+     "etiqueta": "divulgativo",
+     "norma": "Llibret de pesca recreativa 2026, pp. 13-14",
+     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+    },
+    {
+     "texto": "El mero y el corvallo no están prohibidos fuera de las reservas, pero tienen talla, marcaje y, el mero, cupo de 1.",
+     "etiqueta": "oficial",
+     "norma": "Decreto 34/2014, anexos 3 y 4",
+     "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Atún rojo: no se puede retener sin autorización de PescaREC.",
+     "etiqueta": "divulgativo",
+     "norma": "Llibret de pesca recreativa 2026, pp. 16-17",
+     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+    }
+   ]
+  },
+  {
+   "id": "dudas",
+   "titulo": "Lo que no está claro",
+   "puntos": [
+    {
+     "texto": "Veda de la llampuga: la guía del Govern dice del 15 de agosto al 31 de diciembre, pero no se ha localizado la norma y la prensa da otra fecha de inicio.",
+     "etiqueta": "sin",
+     "norma": "",
+     "url": ""
+    },
+    {
+     "texto": "Tallas de oblada, anjova, espetón, palometa, serrano, corvina, calamar y sepia: no hay talla balear ni estatal localizada. Queda por comprobar la talla europea.",
+     "etiqueta": "sin",
+     "norma": "",
+     "url": ""
+    },
+    {
+     "texto": "Para dudas concretas: Dirección General de Pesca, 971 17 61 00.",
+     "etiqueta": "oficial",
+     "norma": "Govern de les Illes Balears",
+     "url": "https://www.caib.es/seucaib/es/200/personas/tramites/tramite/96401"
+    }
+   ]
+  }
+ ],
+ "tallas": [
+  {
+   "especie": "Dorada",
+   "nombre_ca": "orada",
+   "cientifico": "Sparus aurata",
+   "talla_cm": 20,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Cupo 2. En reservas marinas, 35 cm.",
+   "reserva_cm": 35
+  },
+  {
+   "especie": "Lubina",
+   "nombre_ca": "llobarro",
+   "cientifico": "Dicentrarchus labrax",
+   "talla_cm": 25,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Cupo 1. Se declara en PescaREC. En reservas, 43 cm.",
+   "reserva_cm": 43
+  },
+  {
+   "especie": "Sargo común",
+   "nombre_ca": "sard",
+   "cientifico": "Diplodus sargus",
+   "talla_cm": 23,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Sargo picudo",
+   "nombre_ca": "morruda",
+   "cientifico": "Diplodus puntazzo",
+   "talla_cm": 18,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Mojarra",
+   "nombre_ca": "variada",
+   "cientifico": "Diplodus vulgaris",
+   "talla_cm": 18,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Raspallón",
+   "nombre_ca": "esparrall",
+   "cientifico": "Diplodus annularis",
+   "talla_cm": 12,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Sargo breado",
+   "nombre_ca": "sarg reial",
+   "cientifico": "Diplodus cervinus",
+   "talla_cm": 15,
+   "norma": "Tabla de tallas DG Pesca 2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "reserva_cm": 30
+  },
+  {
+   "especie": "Herrera",
+   "nombre_ca": "mabre",
+   "cientifico": "Lithognathus mormyrus",
+   "talla_cm": 20,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Salema",
+   "nombre_ca": "salpa",
+   "cientifico": "Sarpa salpa",
+   "talla_cm": 15,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Dentón",
+   "nombre_ca": "déntol",
+   "cientifico": "Dentex dentex",
+   "talla_cm": 35,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Cupo 2. Marcaje obligatorio."
+  },
+  {
+   "especie": "Pargo",
+   "nombre_ca": "pàguera",
+   "cientifico": "Pagrus pagrus",
+   "talla_cm": 18,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Serviola",
+   "nombre_ca": "verderol",
+   "cientifico": "Seriola dumerili",
+   "talla_cm": 35,
+   "norma": "Orden 17/2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Todo el año, sin veda. Marcaje obligatorio."
+  },
+  {
+   "especie": "Lisas",
+   "nombre_ca": "llisses",
+   "cientifico": "Mugilidae",
+   "talla_cm": 16,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Cabracho",
+   "nombre_ca": "cap-roig",
+   "cientifico": "Scorpaena scrofa",
+   "talla_cm": 30,
+   "norma": "Orden 17/2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Marcaje obligatorio."
+  },
+  {
+   "especie": "Mero",
+   "nombre_ca": "anfós",
+   "cientifico": "Epinephelus marginatus",
+   "talla_cm": 45,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Cupo 1. Marcaje obligatorio. En reservas, 50 cm.",
+   "reserva_cm": 50
+  },
+  {
+   "especie": "Gitano",
+   "nombre_ca": "anfós bord",
+   "cientifico": "Mycteroperca rubra",
+   "talla_cm": 45,
+   "norma": "Tabla de tallas DG Pesca 2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Cupo 1.",
+   "reserva_cm": 53
+  },
+  {
+   "especie": "Corvallo",
+   "nombre_ca": "escorball",
+   "cientifico": "Sciaena umbra",
+   "talla_cm": 30,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Marcaje obligatorio."
+  },
+  {
+   "especie": "Jurel",
+   "nombre_ca": "sorell",
+   "cientifico": "Trachurus spp.",
+   "talla_cm": 15,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Caballa y estornino",
+   "nombre_ca": "verat i bis",
+   "cientifico": "Scomber spp.",
+   "talla_cm": 18,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Boga",
+   "nombre_ca": "boga",
+   "cientifico": "Boops boops",
+   "talla_cm": 11,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Aguja",
+   "nombre_ca": "agulla",
+   "cientifico": "Belone belone",
+   "talla_cm": 25,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Breca",
+   "nombre_ca": "pagell",
+   "cientifico": "Pagellus erythrinus",
+   "talla_cm": 15,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Aligote",
+   "nombre_ca": "besuc",
+   "cientifico": "Pagellus acarne",
+   "talla_cm": 17,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Salmonete",
+   "nombre_ca": "moll",
+   "cientifico": "Mullus surmuletus",
+   "talla_cm": 11,
+   "norma": "D34/2014, anexo 3 (Mullus spp.)",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Gallo de San Pedro",
+   "nombre_ca": "gall de Sant Pere",
+   "cientifico": "Zeus faber",
+   "talla_cm": 30,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Marcaje obligatorio."
+  },
+  {
+   "especie": "Pulpo",
+   "nombre_ca": "pop",
+   "cientifico": "Octopus vulgaris",
+   "talla_cm": null,
+   "texto": "1 kg",
+   "norma": "Tabla de tallas DG Pesca 2025; D31/2021",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Cupo 3. Veda de 60 días en fondos de menos de 50 m."
+  },
+  {
+   "especie": "Oblada",
+   "cientifico": "Oblada melanura",
+   "talla_cm": null,
+   "texto": "Sin talla localizada",
+   "norma": "",
+   "url": "",
+   "etiqueta": "sin"
+  },
+  {
+   "especie": "Anjova",
+   "cientifico": "Pomatomus saltatrix",
+   "talla_cm": null,
+   "texto": "Sin talla localizada",
+   "norma": "",
+   "url": "",
+   "etiqueta": "sin"
+  },
+  {
+   "especie": "Espetón",
+   "cientifico": "Sphyraena spp.",
+   "talla_cm": null,
+   "texto": "Sin talla localizada",
+   "norma": "",
+   "url": "",
+   "etiqueta": "sin"
+  },
+  {
+   "especie": "Palometón",
+   "cientifico": "Lichia amia",
+   "talla_cm": null,
+   "texto": "Sin talla localizada",
+   "norma": "",
+   "url": "",
+   "etiqueta": "sin"
+  },
+  {
+   "especie": "Raor",
+   "cientifico": "Xyrichthys novacula",
+   "talla_cm": null,
+   "texto": "Sin talla",
+   "norma": "Llibret 2026",
+   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "etiqueta": "divulgativo",
+   "nota": "Cupo 50. Se pesca en general del 1 de septiembre al 31 de marzo."
+  },
+  {
+   "especie": "Calamar y sepia",
+   "cientifico": "Loligo vulgaris",
+   "talla_cm": null,
+   "texto": "Sin talla",
+   "norma": "D31/2021, art. 16.2",
+   "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103",
+   "etiqueta": "oficial",
+   "nota": "10 en total entre calamares y sepias."
+  },
+  {
+   "especie": "Llampuga",
+   "cientifico": "Coryphaena hippurus",
+   "talla_cm": null,
+   "texto": "Sin talla",
+   "norma": "Llibret 2026; RD 214/2026",
+   "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-6401",
+   "etiqueta": "divulgativo",
+   "nota": "5 por día. Se declara en PescaREC."
+  },
+  {
+   "especie": "Falso abadejo",
+   "nombre_ca": "anfós llis",
+   "cientifico": "Epinephelus costae",
+   "talla_cm": 45,
+   "reserva_cm": 53,
+   "norma": "Tabla de tallas DG Pesca 2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Cherne de ley",
+   "nombre_ca": "anfós blanc",
+   "cientifico": "Epinephelus aeneus",
+   "talla_cm": 45,
+   "reserva_cm": 53,
+   "norma": "Tabla de tallas DG Pesca 2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Mero dentón",
+   "nombre_ca": "xerna",
+   "cientifico": "Epinephelus caninus",
+   "talla_cm": 45,
+   "norma": "Tabla de tallas DG Pesca 2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Cherna",
+   "nombre_ca": "pàmpol rascàs",
+   "cientifico": "Polyprion americanus",
+   "talla_cm": 45,
+   "norma": "D34/2014, anexo 3",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Musolas",
+   "cientifico": "Mustelus spp.",
+   "talla_cm": 95,
+   "norma": "Orden 17/2025",
+   "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
+   "etiqueta": "oficial",
+   "nota": "Prohibidas dentro de las reservas marinas."
+  },
+  {
+   "especie": "Vaca serrana",
+   "nombre_ca": "vaca",
+   "cientifico": "Serranus scriba",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 14,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Rascacio",
+   "nombre_ca": "escórpora",
+   "cientifico": "Scorpaena porcus",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 19,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Chopa",
+   "nombre_ca": "càntera",
+   "cientifico": "Spondyliosoma cantharus",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 20,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Merlo",
+   "nombre_ca": "grívia",
+   "cientifico": "Labrus merula",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 25,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Verrugato",
+   "nombre_ca": "reig",
+   "cientifico": "Umbrina cirrosa",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 35,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial",
+   "nota": "Marcaje obligatorio."
+  },
+  {
+   "especie": "Morena",
+   "cientifico": "Muraena helena",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 95,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Congrio",
+   "nombre_ca": "congre",
+   "cientifico": "Conger conger",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 95,
+   "norma": "D41/2015, anexo 3",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial"
+  },
+  {
+   "especie": "Corvina",
+   "cientifico": "Argyrosomus regius",
+   "talla_cm": null,
+   "texto": "Sin talla localizada fuera de reservas",
+   "norma": "D41/2015, anexo 1",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf",
+   "etiqueta": "oficial",
+   "nota": "Prohibida dentro de las reservas marinas."
+  },
+  {
+   "especie": "Atún rojo",
+   "cientifico": "Thunnus thynnus",
+   "talla_cm": null,
+   "texto": "No se puede retener",
+   "norma": "Llibret 2026, pp. 16-17",
+   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "etiqueta": "divulgativo",
+   "nota": "Solo con autorización de PescaREC."
+  },
+  {
+   "especie": "Rayas",
+   "cientifico": "",
+   "talla_cm": null,
+   "texto": "Varias protegidas",
+   "norma": "Llibret 2026, pp. 13-14",
+   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "etiqueta": "divulgativo",
+   "nota": "Pastinaca, raya mariposa, raya bramante y otras están protegidas: ante la duda, devuélvela."
+  },
+  {
+   "especie": "Cangrejo azul",
+   "cientifico": "Callinectes sapidus",
+   "talla_cm": null,
+   "texto": "2 kg por día",
+   "norma": "D31/2021, art. 16.2; Ley 6/2013, art. 75.3",
+   "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103",
+   "etiqueta": "oficial",
+   "nota": "Especie invasora; se puede mariscar."
+  }
+ ],
+ "vedas": [
+  {
+   "especie": "Raor",
+   "desde": "04-01",
+   "hasta": "08-31",
+   "texto": "En general solo se puede pescar del 1 de septiembre al 31 de marzo.",
+   "norma": "Llibret 2026 (órdenes de veda del raor)",
+   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "etiqueta": "divulgativo"
+  },
+  {
+   "especie": "Llampuga",
+   "desde": "01-01",
+   "hasta": "08-14",
+   "texto": "Según la guía del Govern, solo se puede pescar del 15 de agosto al 31 de diciembre. Norma de origen sin localizar.",
+   "norma": "Llibret 2026, pp. 12 y 15",
+   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "etiqueta": "divulgativo"
+  },
+  {
+   "especie": "Pulpo",
+   "desde": "06-01",
+   "hasta": "07-31",
+   "texto": "Veda de 60 días en fondos de menos de 50 m; en Mallorca, junio y julio según la guía del Govern.",
+   "norma": "D31/2021, art. 15.4; Llibret 2026, p. 24",
+   "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103",
+   "etiqueta": "divulgativo"
+  },
+  {
+   "especie": "Erizo de mar",
+   "desde": "04-01",
+   "hasta": "10-31",
+   "texto": "Solo se puede coger del 1 de noviembre al 31 de marzo, a menos de 10 m de profundidad y 30 por día.",
+   "norma": "Llibret 2026, p. 25",
+   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "etiqueta": "divulgativo"
+  }
+ ],
+ "playas": {
+  "texto": "Del 1 de mayo al 30 de septiembre está prohibido pescar en las playas de 7:00 a 22:00. Todo el año, a menos de 100 m de bañistas.",
+  "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf",
+  "etiqueta": "oficial"
+ },
+ "puertos": [
+  {
+   "nombre": "Puerto de Palma (dique del Oeste)",
+   "lat": 39.54542,
+   "lon": 2.62184,
+   "radio_m": 700,
+   "regla": "Zona de servicio de la Autoridad Portuaria: prohibido pescar desde muelles y diques y en sus aguas desde el 1/11/2026 (multa de 100 a 749 €).",
+   "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+  },
+  {
+   "nombre": "Puerto de Palma (Estació Marítima)",
+   "lat": 39.5539,
+   "lon": 2.63384,
+   "radio_m": 500,
+   "regla": "Zona de servicio de la Autoridad Portuaria: prohibido pescar desde muelles y diques y en sus aguas desde el 1/11/2026 (multa de 100 a 749 €).",
+   "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+  },
+  {
+   "nombre": "Puerto de Palma (Club de Mar)",
+   "lat": 39.55521,
+   "lon": 2.62584,
+   "radio_m": 350,
+   "regla": "Zona de servicio de la Autoridad Portuaria: prohibido pescar desde muelles y diques y en sus aguas desde el 1/11/2026 (multa de 100 a 749 €).",
+   "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+  },
+  {
+   "nombre": "Puerto de Palma (Real Club Náutico y Moll Vell)",
+   "lat": 39.56715,
+   "lon": 2.63615,
+   "radio_m": 600,
+   "regla": "Zona de servicio de la Autoridad Portuaria: prohibido pescar desde muelles y diques y en sus aguas desde el 1/11/2026 (multa de 100 a 749 €).",
+   "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+  },
+  {
+   "nombre": "Port des Portitxol",
+   "lat": 39.56104,
+   "lon": 2.67046,
+   "radio_m": 250,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Club Nàutic de Cala Gamba",
+   "lat": 39.54733,
+   "lon": 2.69455,
+   "radio_m": 200,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Puerto Portals",
+   "lat": 39.53018,
+   "lon": 2.56829,
+   "radio_m": 300,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Club Nàutic Porto Novo (Palmanova)",
+   "lat": 39.52445,
+   "lon": 2.54179,
+   "radio_m": 200,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Port Adriano",
+   "lat": 39.48949,
+   "lon": 2.47589,
+   "radio_m": 300,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Club Nàutic Santa Ponça",
+   "lat": 39.51198,
+   "lon": 2.46761,
+   "radio_m": 250,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Club Nàutic es Molinar (círculo aproximado)",
+   "lat": 39.55591,
+   "lon": 2.6812,
+   "radio_m": 250,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Puerto deportivo de Can Pastilla (círculo aproximado)",
+   "lat": 39.53453,
+   "lon": 2.71828,
+   "radio_m": 300,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Club Nàutic s'Arenal (círculo aproximado)",
+   "lat": 39.50577,
+   "lon": 2.75147,
+   "radio_m": 300,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  }
+ ]
+}

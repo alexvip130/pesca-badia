@@ -1,0 +1,230 @@
+// Arranque, navegación entre secciones, mapa y ficha deslizable.
+import { $, $$, esc, leer, guardar, toast } from './ui.js';
+import { estado, cargarDatos, zonaPorId } from './estado.js';
+import { cargarTiempo, construirSeries } from './tiempo.js';
+import * as mapa from './mapa.js';
+import { renderHoy, renderZona, renderAqui, renderNormas, renderDiario, evaluacionesActuales } from './vistas.js';
+import { renderGuia } from './guia.js';
+
+const VISTAS = ['mapa', 'hoy', 'guia', 'normas', 'diario'];
+let mapaListo = false;
+let especiePendiente = null;
+let zonaDiario = null;
+
+// ---------- Tema ----------
+const TEMAS = ['auto', 'light', 'dark', 'noche'];
+const NOMBRE_TEMA = { auto: 'automático', light: 'claro', dark: 'oscuro', noche: 'noche (rojo)' };
+function aplicarTema(t) {
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  const b = $('#btn-tema');
+  if (b) {
+    b.title = `Tema: ${NOMBRE_TEMA[t]}`;
+    b.setAttribute('aria-label', `Cambiar tema (ahora ${NOMBRE_TEMA[t]})`);
+  }
+}
+let tema = leer('pescabadia.tema', 'auto');
+if (!TEMAS.includes(tema)) tema = 'auto';
+aplicarTema(tema);
+$('#btn-tema')?.addEventListener('click', () => {
+  tema = TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length];
+  aplicarTema(tema);
+  guardar('pescabadia.tema', tema);
+  toast(`Tema ${NOMBRE_TEMA[tema]}`);
+});
+
+// ---------- Navegación ----------
+function vistaDesdeHash() {
+  const h = location.hash.replace('#', '');
+  return VISTAS.includes(h) ? h : 'mapa';
+}
+function mostrar(vista) {
+  for (const v of VISTAS) {
+    const el = document.getElementById(`v-${v}`);
+    if (el) el.hidden = v !== vista;
+  }
+  $$('.tabbar a').forEach((a) => (a.dataset.tab === vista ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  pintar(vista);
+}
+function pintar(vista) {
+  if (vista === 'mapa') {
+    if (!mapaListo) iniciarMapa();
+    mapa.refrescarTamano();
+  } else if (vista === 'hoy') {
+    renderHoy($('#v-hoy'), { alRecargar: () => actualizarTiempo(true), alAbrirZona: abrirZona, alAbrirEspecie: abrirEspecie });
+  } else if (vista === 'guia') {
+    renderGuia($('#v-guia'), { especieAbierta: especiePendiente, alAbrirZona: abrirZona });
+    especiePendiente = null;
+  } else if (vista === 'normas') {
+    renderNormas($('#v-normas'));
+  } else if (vista === 'diario') {
+    renderDiario($('#v-diario'), {
+      zonaPreseleccionada: zonaDiario,
+      alCambiar: (msg) => {
+        toast(msg);
+        zonaDiario = null;
+        pintar('diario');
+      },
+    });
+  }
+}
+window.addEventListener('hashchange', () => mostrar(vistaDesdeHash()));
+
+function ir(vista) {
+  if (location.hash === `#${vista}`) mostrar(vista);
+  else location.hash = vista;
+}
+
+// ---------- Mapa ----------
+function estadoMarcadores() {
+  const ev = evaluacionesActuales();
+  const out = {};
+  for (const [id, e] of Object.entries(ev)) out[id] = e.semaforo;
+  return out;
+}
+function iniciarMapa() {
+  const m = mapa.iniciarMapa($('#mapa'), { reservas: estado.reservas, puertos: estado.normativa?.puertos || [], alElegirZona: (id) => (id ? abrirZona(id) : cerrarFicha()) });
+  if (!m) return;
+  mapaListo = true;
+  mapa.pintarZonas(estado.zonas, estadoMarcadores(), abrirZona);
+  $$('[data-base]').forEach((b) =>
+    b.addEventListener('click', () => {
+      $$('[data-base]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      mapa.cambiarFondo(b.dataset.base);
+    })
+  );
+  $('#capa-reservas').addEventListener('change', (e) => mapa.verCapa('reservas', e.target.checked));
+  $('#capa-zonas').addEventListener('change', (e) => mapa.verCapa('zonas', e.target.checked));
+  const notas = {
+    bati: 'Profundidad aproximada (EMODnet, rejilla de unos 115 m): del azul claro (poco fondo) al oscuro. Al acercarte se oculta porque deja de ser fiable.',
+    posidonia: 'En verde, las praderas de posidonia cartografiadas por el Govern. Suelen ser fondos de sargo, salpa, vaca y calamar. Está protegida: no se puede fondear encima.',
+  };
+  const mostrarNota = () => {
+    const activas = ['posidonia', 'bati'].filter((k) => $(`#capa-${k}`).checked);
+    const n = $('#nota-capa');
+    n.hidden = !activas.length;
+    n.textContent = activas.map((k) => notas[k]).join(' ');
+  };
+  $('#capa-bati').addEventListener('change', (e) => { mapa.verCapa('bati', e.target.checked); mostrarNota(); });
+  $('#capa-posidonia').addEventListener('change', (e) => { mapa.verCapa('posidonia', e.target.checked); mostrarNota(); });
+  $('#capa-puertos').addEventListener('change', (e) => mapa.verCapa('puertos', e.target.checked));
+  if (!estado.reservas?.features?.length) $('#capa-reservas').closest('label').hidden = true;
+}
+
+function abrirFicha(html) {
+  const s = $('#sheet');
+  $('#sheet-body').innerHTML = html;
+  s.hidden = false;
+  $('#sheet-body').scrollTop = 0;
+  $$('#sheet-body [data-zona]').forEach((b) => b.addEventListener('click', () => abrirZona(b.dataset.zona)));
+  $$('#sheet-body [data-apuntar]').forEach((b) =>
+    b.addEventListener('click', () => {
+      zonaDiario = b.dataset.apuntar;
+      ir('diario');
+    })
+  );
+}
+function cerrarFicha() {
+  $('#sheet').hidden = true;
+  estado.zonaActiva = null;
+  if (mapaListo) mapa.marcarActivo(null, estado.zonas, estadoMarcadores(), abrirZona);
+}
+$('#sheet-close').addEventListener('click', cerrarFicha);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#sheet').hidden) cerrarFicha();
+});
+
+function abrirZona(id) {
+  const z = zonaPorId(id);
+  if (!z) return;
+  if (vistaDesdeHash() !== 'mapa') ir('mapa');
+  estado.zonaActiva = id;
+  setTimeout(() => {
+    if (!mapaListo) iniciarMapa();
+    abrirFicha(renderZona(z, {}));
+    mapa.marcarActivo(id, estado.zonas, estadoMarcadores(), abrirZona);
+    mapa.centrarEn(z.lat, z.lon, 14);
+  }, 30);
+}
+function abrirEspecie(id) {
+  especiePendiente = id;
+  estado.guiaTab = 'especies';
+  ir('guia');
+}
+
+// ---------- ¿Puedo pescar aquí? ----------
+$('#btn-aqui').addEventListener('click', () => {
+  if (!('geolocation' in navigator)) {
+    toast('Este navegador no da la ubicación.');
+    return;
+  }
+  const btn = $('#btn-aqui');
+  btn.disabled = true;
+  const txt = btn.lastChild.textContent;
+  btn.lastChild.textContent = ' Buscando tu posición…';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      btn.disabled = false;
+      btn.lastChild.textContent = txt;
+      const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+      mapa.ponerYo(lat, lon, accuracy);
+      mapa.centrarEn(lat, lon, 15);
+      const res = mapa.comprobarPunto(lat, lon, { reservas: estado.reservas, puertos: estado.normativa?.puertos || [], zonas: estado.zonas });
+      abrirFicha(renderAqui(res, { lat, lon, precision: accuracy }));
+    },
+    (err) => {
+      btn.disabled = false;
+      btn.lastChild.textContent = txt;
+      toast(err.code === 1 ? 'Sin permiso de ubicación. Actívalo en los ajustes del navegador.' : 'No se pudo obtener tu posición. Prueba al aire libre.');
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+  );
+});
+
+// ---------- Previsión ----------
+async function actualizarTiempo(forzar = false) {
+  estado.cargandoTiempo = true;
+  if (vistaDesdeHash() === 'hoy') pintar('hoy');
+  try {
+    estado.tiempo = await cargarTiempo(estado.zonas, { forzar });
+    estado.series = construirSeries(estado.tiempo);
+    estado.errorTiempo = null;
+    if (forzar) toast(estado.tiempo.error ? 'Sin conexión: se muestran los últimos datos guardados' : 'Previsión actualizada');
+  } catch (e) {
+    estado.errorTiempo = `No se pudo cargar la previsión (${e.message}).`;
+  } finally {
+    estado.cargandoTiempo = false;
+  }
+  if (mapaListo) mapa.pintarZonas(estado.zonas, estadoMarcadores(), abrirZona);
+  const v = vistaDesdeHash();
+  if (v === 'hoy') pintar('hoy');
+  if (estado.zonaActiva && !$('#sheet').hidden) {
+    const z = zonaPorId(estado.zonaActiva);
+    if (z) abrirFicha(renderZona(z, {}));
+  }
+}
+
+// ---------- Conexión y modo offline ----------
+function estadoRed() {
+  $('#estado-red').hidden = navigator.onLine;
+}
+window.addEventListener('online', () => {
+  estadoRed();
+  actualizarTiempo();
+});
+window.addEventListener('offline', estadoRed);
+estadoRed();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ---------- Inicio ----------
+(async function inicio() {
+  await cargarDatos();
+  mostrar(vistaDesdeHash());
+  actualizarTiempo();
+  if (!estado.zonas.length) console.info('Pesca Badia: sin zonas cargadas todavía.');
+})();
+
+export { esc };
