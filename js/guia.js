@@ -322,6 +322,18 @@ function pintarExperiencias(cuerpo, alAbrirZona, recargar = true) {
   });
   activarFormulario(cuerpo);
   activarModeracion(cuerpo, () => pintarExperiencias(cuerpo, alAbrirZona, false));
+  // Venimos de "Contar mi experiencia" en la ficha de una zona: formulario abierto y zona elegida.
+  if (estado.expZonaPendiente) {
+    const det = cuerpo.querySelector('#exp-enviar');
+    const sel = cuerpo.querySelector('#exp-zona');
+    if (det && sel) {
+      det.open = true;
+      sel.value = estado.expZonaPendiente;
+      det.scrollIntoView({ block: 'start' });
+      cuerpo.querySelector('#exp-texto')?.focus({ preventScroll: true });
+    }
+    estado.expZonaPendiente = null;
+  }
   if (recargar) cargarRemotas().then(() => {
     if (cuerpo.isConnected && estado.guiaTab === 'experiencias' && !cuerpo.querySelector('#exp-enviar[open]') && !cuerpo.querySelector('#exp-moderar[open]')) pintarExperiencias(cuerpo, alAbrirZona, false);
   });

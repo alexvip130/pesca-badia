@@ -1,7 +1,7 @@
 // Vistas: Hoy, ficha de zona, comprobación GPS, Normas y Diario.
 import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable } from './estado.js';
 import { tarjetaExperiencia } from './ui.js';
-import { todasExperiencias } from './experiencias.js';
+import { todasExperiencias, envioDisponible } from './experiencias.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora } from './ui.js';
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
@@ -305,6 +305,7 @@ function seccionCerca() {
         ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'});font-weight:700">${esc(restriccion.texto)}</span>` : ''}
         ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
         ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
+        ${z.sin_datos_pesca ? '<span class="small muted">Sin datos de pesca: solo el estado del mar.</span>' : ''}
         <span class="small">${r ? `${esc(r.nombre)} ${num(h.viento)} kn (rachas ${num(h.racha)})` : 'Viento sin dato'}${h.ola != null ? ` · ola ${num(h.ola, 1)} m${h.periodo != null ? `, ${num(h.periodo)} s` : ''}` : ''}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</span>
         ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${num(mejor.q.total, 1)})</span>` : ''}
         <div class="row"><button type="button" class="btn" data-zona="${esc(z.id)}">Ver la zona</button></div>
@@ -422,6 +423,7 @@ export function renderZona(z, { alApuntar }) {
       ${z.nombre_ca && z.nombre_ca !== z.nombre ? `<span class="muted">${esc(z.nombre_ca)}</span>` : ''}
       <div class="row">${badge(z.confianza)}${(z.tecnicas || []).map((t) => `<span class="chip tec">${esc(TECNICAS[t] || t)}</span>`).join('')}</div>
     </div>
+    ${z.sin_datos_pesca ? `<div class="callout c-info"><strong>Todavía sin datos de pesca</strong><span>No hemos encontrado información fiable de pesca en este sitio. Te mostramos el mar, el viento y una nota general por técnica, pero la app no lo recomienda.${envioDisponible() ? ' Si pescas aquí, cuéntalo y ayudarás a completarlo.' : ''}</span></div>` : ''}
     ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
     ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
     ${ahoraHtml}
@@ -441,6 +443,7 @@ export function renderZona(z, { alApuntar }) {
     <div class="row">
       <a class="btn primary" href="${esc(como)}" target="_blank" rel="noopener">Cómo llegar</a>
       <button class="btn" type="button" data-apuntar="${esc(z.id)}">Apuntar captura aquí</button>
+      ${envioDisponible() ? `<button class="btn" type="button" data-compartir="${esc(z.id)}">Contar mi experiencia</button>` : ''}
     </div>
     ${fuentes || z.fuente_usuario ? `<section class="sources"><h4>Fuentes</h4>${z.fuente_usuario ? `<span>${esc(z.fuente_usuario)}</span>` : ''}${fuentes}</section>` : ''}
     <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`;

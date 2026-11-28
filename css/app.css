@@ -193,7 +193,8 @@ main { grid-area: main; position: relative; min-height: 0; overflow: hidden; }
 .mk.s-ambar { border-color: var(--warn); }
 .mk.s-rojo { border-color: var(--bad); }
 .mk.prohibido { background: var(--bad); color: #fff; border-color: var(--bad); opacity: .85; }
-.mk.activo { transform: scale(1.25); background: var(--buoy); color: #fff; }
+.mk.sin-datos { border-style: dashed; opacity: .78; }
+.mk.activo { transform: scale(1.25); background: var(--buoy); color: #fff; opacity: 1; }
 .yo-dot { width: 18px; height: 18px; border-radius: 50%; background: #1e88e5; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(30,136,229,.25); }
 
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }

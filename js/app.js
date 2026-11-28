@@ -135,6 +135,14 @@ function abrirFicha(html) {
       ir('diario');
     })
   );
+  $$('#sheet-body [data-compartir]').forEach((b) =>
+    b.addEventListener('click', () => {
+      estado.expZonaPendiente = b.dataset.compartir;
+      estado.guiaTab = 'experiencias';
+      cerrarFicha();
+      ir('guia');
+    })
+  );
 }
 function cerrarFicha() {
   $('#sheet').hidden = true;

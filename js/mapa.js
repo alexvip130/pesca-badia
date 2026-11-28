@@ -125,7 +125,7 @@ export function pintarZonas(zonas, estado = {}, alElegir) {
     const s = estado[z.id] || '';
     const icono = L().divIcon({
       className: '',
-      html: `<div class="mk ${s ? 's-' + s : ''} ${z.aviso === 'prohibido' ? 'prohibido' : ''} ${activo === z.id ? 'activo' : ''}" title="${esc(z.nombre)}${z.aviso === 'prohibido' ? ' (prohibido pescar)' : ''}">${z.aviso === 'prohibido' ? '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>' : ICONOS[z.tipo] || ICONOS.roca}</div>`,
+      html: `<div class="mk ${s ? 's-' + s : ''} ${z.aviso === 'prohibido' ? 'prohibido' : ''} ${z.sin_datos_pesca ? 'sin-datos' : ''} ${activo === z.id ? 'activo' : ''}" title="${esc(z.nombre)}${z.aviso === 'prohibido' ? ' (prohibido pescar)' : z.sin_datos_pesca ? ' (sin datos de pesca)' : ''}">${z.aviso === 'prohibido' ? '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>' : ICONOS[z.tipo] || ICONOS.roca}</div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
     });
