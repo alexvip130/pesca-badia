@@ -5,7 +5,7 @@ const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
 /** Punto en el agua, en el centro de la bahía de Palma, usado como referencia general. */
 export const CENTRO = { id: '_centro', nombre: 'Bahía de Palma', lat: 39.5, lon: 2.66 };
-const CLAVE = 'pescabadia.tiempo.v2';
+const CLAVE = 'pescabadia.tiempo.v3';
 const VIGENCIA_MS = 30 * 60 * 1000;
 
 // Rosa de los vientos mallorquina (8 rumbos).
@@ -47,7 +47,7 @@ export async function cargarTiempo(zonas, { forzar = false } = {}) {
   }
   const lats = puntos.map((p) => p.lat.toFixed(4)).join(',');
   const lons = puntos.map((p) => p.lon.toFixed(4)).join(',');
-  const comun = `latitude=${lats}&longitude=${lons}&timezone=Europe%2FMadrid&past_days=1&forecast_days=3&timeformat=unixtime`;
+  const comun = `latitude=${lats}&longitude=${lons}&timezone=Europe%2FMadrid&past_days=1&forecast_days=5&timeformat=unixtime`;
   const uF = `${FORECAST}?${comun}&wind_speed_unit=kn&hourly=temperature_2m,precipitation_probability,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code`;
   // cell_selection=sea: en los puntos de costa, toma la celda de mar más cercana (si no, la ola sale vacía).
   const uM = `${MARINE}?${comun}&cell_selection=sea&hourly=wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature`;

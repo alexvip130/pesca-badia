@@ -926,6 +926,22 @@
    "radio_m": 300,
    "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
    "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Port d'Andratx (círculo aproximado)",
+   "lat": 39.5447,
+   "lon": 2.38386,
+   "radio_m": 350,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Port Calanova (círculo aproximado)",
+   "lat": 39.54888,
+   "lon": 2.5988,
+   "radio_m": 250,
+   "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
   }
  ]
 }

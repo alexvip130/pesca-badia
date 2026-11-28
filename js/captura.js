@@ -1,6 +1,6 @@
 // Foto de la captura: medir la talla con un objeto de referencia, estimar el peso y comparar con especies.
-import { esc, num, mesActual, plano } from './ui.js';
-import { estado, zonaPorId } from './estado.js';
+import { esc, num } from './ui.js';
+import { IA_URL } from './config.js';
 
 export const REFERENCIAS = {
   tarjeta: { nombre: 'Tarjeta bancaria (lado largo)', cm: 8.56 },
@@ -36,7 +36,12 @@ export async function cargarFoto(file) {
     t.width = Math.round(c.width * et);
     t.height = Math.round(c.height * et);
     t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
-    return { lienzo: c, miniatura: t.toDataURL('image/jpeg', 0.7) };
+    const ia = document.createElement('canvas');
+    const ei = Math.min(1, 640 / Math.max(c.width, c.height));
+    ia.width = Math.round(c.width * ei);
+    ia.height = Math.round(c.height * ei);
+    ia.getContext('2d').drawImage(c, 0, 0, ia.width, ia.height);
+    return { lienzo: c, miniatura: t.toDataURL('image/jpeg', 0.7), paraIA: ia.toDataURL('image/jpeg', 0.8) };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -132,55 +137,18 @@ export function montarMedidor(contenedor, foto, { alMedir }) {
   actualizar();
 }
 
-const RASGOS = {
-  rayas: 'Rayas o bandas',
-  mancha: 'Mancha o punto oscuro',
-  plateado: 'Plateado',
-  alargado: 'Alargado',
-  rojizo: 'Rojizo o rosado',
-  verdoso: 'Verdoso',
-};
-
-/** Panel para elegir la especie comparando con fotos. Llama a alElegir(nombre). */
-export function montarComparador(contenedor, { miniatura, zonaId, alElegir }) {
-  const mes = mesActual();
-  const zona = zonaPorId(zonaId);
-  const citadas = new Set((zona?.especies || []).map((x) => plano(x.especie).split(/[\s(]/)[0]));
-  const activos = new Set();
-  const puntuar = (e) =>
-    ((e.meses || []).includes(mes) ? 2 : 0) +
-    ([e.id, e.nombre, e.nombre_ca, ...(e.alias || [])].some((n) => n && citadas.has(plano(n).split(/[\s(/]/)[0])) ? 3 : 0);
-  contenedor.innerHTML = `
-    ${miniatura ? `<img class="comp-foto" src="${miniatura}" alt="Tu captura">` : ''}
-    <p class="small">Marca lo que ves en tu pez y toca la especie que se parezca. Primero salen las citadas en la zona elegida y las de temporada.</p>
-    <div class="row" id="comp-rasgos">${Object.entries(RASGOS).map(([k, t]) => `<button type="button" class="chip" data-rasgo="${k}" aria-pressed="false">${t}</button>`).join('')}</div>
-    <div class="comp-grid" id="comp-grid"></div>
-    <p class="muted small">Los rasgos salen de la descripción de cada especie: úsalos como pista, no como regla.</p>`;
-  const grid = contenedor.querySelector('#comp-grid');
-  const pintar = () => {
-    const lista = estado.especies
-      .filter((e) => [...activos].every((r) => (e.rasgos || []).includes(r)))
-      .sort((a, b) => puntuar(b) - puntuar(a) || a.nombre.localeCompare(b.nombre, 'es'));
-    grid.innerHTML = lista.length
-      ? lista
-          .map(
-            (e) => `<button type="button" class="comp-item" data-nombre="${esc(e.nombre)}">
-              ${e.imagen ? `<img src="${esc(e.imagen.local || e.imagen.thumb)}" alt="" loading="lazy" decoding="async">` : '<span class="comp-sin">Sin foto</span>'}
-              <strong>${esc(e.nombre)}</strong><span class="muted small">${esc(e.nombre_ca || '')}</span>
-            </button>`
-          )
-          .join('')
-      : '<div class="vacio">Ninguna especie tiene todos esos rasgos. Quita alguno.</div>';
-    grid.querySelectorAll('[data-nombre]').forEach((b) => b.addEventListener('click', () => alElegir(b.dataset.nombre)));
-  };
-  contenedor.querySelectorAll('[data-rasgo]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const k = b.dataset.rasgo;
-      if (activos.has(k)) activos.delete(k);
-      else activos.add(k);
-      b.setAttribute('aria-pressed', String(activos.has(k)));
-      pintar();
-    })
-  );
-  pintar();
+/** Pide al servidor de identificación la especie de la foto. */
+export async function identificar(paraIA) {
+  if (!IA_URL) throw new Error('Identificación automática no configurada.');
+  const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagen: paraIA }) });
+  let datos = null;
+  try {
+    datos = await r.json();
+  } catch {
+    // respuesta vacía
+  }
+  if (!r.ok) throw new Error((datos && datos.error) || `El servidor respondió ${r.status}.`);
+  return datos;
 }
+
+export const iaDisponible = () => Boolean(IA_URL);

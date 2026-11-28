@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin cobertura con lo último que se haya visto.
-const VERSION = 'pescabadia-v5';
+const VERSION = 'pescabadia-v8';
 const NUCLEO = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const NUCLEO = [
   './js/guia.js',
   './js/diario.js',
   './js/captura.js',
+  './js/puntuacion.js',
+  './js/config.js',
   './data/zonas.json',
   './data/especies.json',
   './data/normativa.json',
@@ -21,6 +23,7 @@ const NUCLEO = [
   './data/modalidades.json',
   './manifest.webmanifest',
   './icons/icon.svg',
+  './img/profundidad.png',
 ];
 const LIBRERIAS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const TESELAS = /^https:\/\/(tile\.openstreetmap\.org|www\.ign\.es|ows\.emodnet-bathymetry\.eu|ideib\.caib\.es|upload\.wikimedia\.org|thumb\.wikimedia\.org)\//;

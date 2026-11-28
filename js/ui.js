@@ -121,8 +121,9 @@ export const AVISOS = {
 };
 
 /** Restricciones que dependen del día y la hora (calculadas en el móvil). */
+const FMT_RESTRICCION = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' });
 export function restriccionAhora(z, d = new Date()) {
-  const partes = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d);
+  const partes = FMT_RESTRICCION.formatToParts(d);
   const v = (t) => partes.find((p) => p.type === t)?.value;
   const dia = v('weekday');
   const mes = Number(v('month'));

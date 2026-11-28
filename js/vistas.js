@@ -4,7 +4,9 @@ import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flech
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
 import * as diario from './diario.js';
-import { cargarFoto, montarMedidor, montarComparador, pesoEstimado } from './captura.js';
+import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES } from './puntuacion.js';
+import { guardar } from './ui.js';
+import { cargarFoto, montarMedidor, pesoEstimado, identificar, iaDisponible } from './captura.js';
 
 const TECNICAS_HOY = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting'];
 
@@ -135,12 +137,18 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
     </section>`;
   }
 
-  // ¿Dónde pesco hoy?
-  html += `<section class="stack" id="donde">
-    <div class="section-head"><h3>¿Dónde pesco?</h3></div>
+  // Puntuación por horas
+  html += `<section class="stack" id="puntuacion">
+    <div class="section-head"><h3>¿Cuándo voy?</h3><span class="muted small">Nota de 0 a 10 por hora</span></div>
     <div class="seg seg-scroll" role="group" aria-label="Técnica">
       ${TECNICAS_HOY.map((t) => `<button type="button" data-tecnica="${t}" aria-pressed="${estado.tecnica === t}">${TECNICAS[t]}</button>`).join('')}
     </div>
+    ${seccionPuntuacion()}
+  </section>`;
+
+  // ¿Dónde pesco hoy?
+  html += `<section class="stack" id="donde">
+    <div class="section-head"><h3>¿Dónde pesco?</h3><span class="muted small">Con la técnica elegida arriba</span></div>
     <div class="seg" role="group" aria-label="Momento">
       ${[['ahora', 'Ahora'], ['atardecer', 'Al atardecer'], ['amanecer', 'Mañana al amanecer']].map(([v, t]) => `<button type="button" data-momento="${v}" aria-pressed="${estado.momento === v}">${t}</button>`).join('')}
     </div>`;
@@ -187,11 +195,31 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
   el.innerHTML = html;
 
   el.querySelector('[data-accion="recargar"]')?.addEventListener('click', alRecargar);
+  const repintar = (ancla) => {
+    renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie });
+    if (ancla) document.getElementById(ancla)?.scrollIntoView({ block: 'start' });
+  };
   el.querySelectorAll('[data-tecnica]').forEach((b) =>
     b.addEventListener('click', () => {
       estado.tecnica = b.dataset.tecnica;
-      renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie });
-      document.getElementById('donde')?.scrollIntoView({ block: 'start' });
+      estado.celdaSel = null;
+      repintar('puntuacion');
+    })
+  );
+  el.querySelector('#sel-zona-puntos')?.addEventListener('change', (ev) => {
+    estado.zonaPuntos = ev.target.value;
+    estado.celdaSel = null;
+    repintar('puntuacion');
+  });
+  el.querySelector('#chk-creencias')?.addEventListener('change', (ev) => {
+    estado.creencias = ev.target.checked;
+    guardar('pescabadia.creencias', estado.creencias);
+    repintar('puntuacion');
+  });
+  el.querySelectorAll('[data-celda]').forEach((b) =>
+    b.addEventListener('click', () => {
+      estado.celdaSel = Number(b.dataset.celda);
+      repintar('detalle-hora');
     })
   );
   el.querySelectorAll('[data-momento]').forEach((b) =>
@@ -203,6 +231,72 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
   );
   el.querySelectorAll('[data-zona]').forEach((b) => b.addEventListener('click', () => alAbrirZona(b.dataset.zona)));
   el.querySelectorAll('[data-especie]').forEach((b) => b.addEventListener('click', () => alAbrirEspecie(b.dataset.especie)));
+}
+
+// ---------- PUNTUACIÓN ----------
+const DIA_CORTO = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });
+const DIA_LARGO = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
+const nivel = (t) => (t == null ? 'x' : t >= 8.5 ? 5 : t >= 7 ? 4 : t >= 5.5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0);
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function seccionPuntuacion() {
+  if (!estado.series) return `<div class="vacio">Hace falta la previsión para puntuar las horas.</div>`;
+  const tabla = tablaPuntuaciones({ tecnica: estado.tecnica, zonaId: estado.zonaPuntos || null, creencias: estado.creencias });
+  if (!tabla.length) return `<div class="vacio">No hay horas que puntuar.</div>`;
+  const zonasSel = estado.zonas.filter((z) => z.aviso !== 'prohibido');
+  let html = `<div class="row">
+      <div class="field" style="flex:1 1 220px"><label for="sel-zona-puntos">Dónde</label>
+        <select id="sel-zona-puntos"><option value="">La mejor zona en cada hora</option>${zonasSel.map((z) => `<option value="${esc(z.id)}" ${estado.zonaPuntos === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
+      </div>
+      <label class="check small" style="flex:1 1 220px"><input type="checkbox" id="chk-creencias" ${estado.creencias ? 'checked' : ''}> Contar también luna y presión (creencia popular, sin respaldo científico)</label>
+    </div>
+    <ul class="list">${tabla
+      .map((d) => {
+        const m = d.mejor;
+        return `<li class="entry small"><span><strong>${esc(capital(DIA_CORTO.format(d.ms)))}</strong></span><span>${m ? `<button type="button" class="chip hc-chip n${nivel(m.total)}" data-celda="${m.ms}">${num(m.total, 1)}</button> a las ${m.hora}:00${!estado.zonaPuntos && m.zona ? ` · ${esc(m.zona.nombre.split(' (')[0])}` : ''}` : '<span class="muted">sin horas posibles</span>'}</span></li>`;
+      })
+      .join('')}</ul>
+    <div class="heat-wrap" role="region" aria-label="Puntuación por día y hora" tabindex="0">
+      <table class="heat">
+        <thead><tr><th scope="col"><span class="sr">Día</span></th>${HORAS_VISIBLES.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+        <tbody>${tabla
+          .map(
+            (d) => `<tr><th scope="row">${esc(capital(DIA_CORTO.format(d.ms)))}</th>${HORAS_VISIBLES.map((hora) => {
+              const c = d.celdas.find((x) => x.hora === hora);
+              if (!c || c.pasada) return '<td><span class="hc pasada" aria-hidden="true"></span></td>';
+              if (c.total == null) return `<td><button type="button" class="hc nx" data-celda="${c.ms}" title="No se puede pescar a esta hora en la zona elegida" aria-label="${hora}:00, no se puede pescar">–</button></td>`;
+              return `<td><button type="button" class="hc n${nivel(c.total)} ${estado.celdaSel === c.ms ? 'sel' : ''}" data-celda="${c.ms}" aria-label="${hora}:00, nota ${num(c.total, 1)}">${Math.round(c.total)}</button></td>`;
+            }).join('')}</tr>`
+          )
+          .join('')}</tbody>
+      </table>
+    </div>
+    <div class="heat-leyenda small muted" aria-hidden="true"><span>Peor</span>${[0, 1, 2, 3, 4, 5].map((n) => `<i class="n${n}"></i>`).join('')}<span>Mejor</span></div>
+    <div id="detalle-hora">${detalleHora(tabla)}</div>
+    <p class="muted small">Toca una hora para ver de dónde sale la nota. La base es el mar y el viento para tu técnica (0 a 10) y la multiplican la luz (de ×0,45 a pleno sol a ×1 al amanecer o atardecer), la lluvia (hasta ×0,6) y la temporada (×0,9 si no hay especies de temporada conocidas). Con tormenta o semáforo rojo la nota baja al mínimo, y las horas en que la norma no deja pescar quedan fuera. Es un criterio orientativo de la app: no predice capturas.</p>`;
+  return html;
+}
+
+function detalleHora(tabla) {
+  const ms = estado.celdaSel;
+  if (!ms) return '';
+  let celda = null;
+  for (const d of tabla) celda = celda || d.celdas.find((c) => c.ms === ms);
+  if (!celda || !celda.detalle) return `<div class="callout c-warn"><strong>${celda ? `${celda.hora}:00` : ''}</strong><span>${celda?.detalle?.bloqueo ? esc(celda.detalle.bloqueo) : 'No se puede pescar a esta hora en la zona elegida.'}</span></div>`;
+  const p = celda.detalle;
+  const otras = !estado.zonaPuntos ? mejoresZonas(ms, estado.tecnica, { creencias: estado.creencias, limite: 5 }).filter((o) => o.z.id !== celda.zona?.id) : [];
+  return `<div class="card">
+    <div class="entry"><div class="stack" style="gap:2px"><span class="eyebrow">${esc(capital(DIA_LARGO.format(ms)))} · ${celda.hora}:00</span><h3>${esc(celda.zona?.nombre || '')}</h3></div>
+      <span class="nota n${nivel(p.total)}">${num(p.total, 1)}</span></div>
+    ${p.bloqueo ? `<div class="callout c-bad"><span>${esc(p.bloqueo)}</span></div>` : ''}
+    ${p.aviso ? `<div class="callout c-bad"><strong>Ojo</strong><span>${esc(p.aviso)}</span></div>` : ''}
+    <ul class="list">${p.factores
+      .map((f) => `<li class="factor"><div class="entry small"><strong>${esc(f.nombre)} <span class="muted">${f.tipo === 'base' ? '(base)' : '(multiplica)'}</span></strong><span class="tabular">${f.tipo === 'base' ? num(f.puntos / 10, 1) : '× ' + num(f.mult, 2)}</span></div>
+        <span class="fitbar"><span style="width:${Math.max(2, f.puntos)}%"></span></span><span class="small muted">${esc(f.texto)}</span></li>`)
+      .join('')}</ul>
+    ${otras.length ? `<div class="stack" style="gap:6px"><h4>Otras zonas a esa hora</h4><div class="row">${otras.map((o) => `<button type="button" class="chip" data-zona="${esc(o.z.id)}">${esc(o.z.nombre.split(' (')[0])} · ${num(o.p.total, 1)}</button>`).join('')}</div></div>` : ''}
+    ${celda.zona ? `<button type="button" class="btn" data-zona="${esc(celda.zona.id)}">Ver la zona en el mapa</button>` : ''}
+  </div>`;
 }
 
 // ---------- FICHA DE ZONA ----------
@@ -394,11 +488,10 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
         <div class="row">
           <label class="btn" for="c-foto">Hacer o elegir foto</label>
           <input type="file" id="c-foto" accept="image/*" capture="environment" hidden>
-          <button type="button" class="btn" id="btn-comparar">¿Qué especie es?</button>
         </div>
-        <p class="muted small">Con la foto puedes medir el pez usando una tarjeta o un billete como referencia, y compararlo con las fotos de las especies.</p>
+        <p class="muted small">Con la foto puedes medir el pez usando una tarjeta o un billete como referencia${iaDisponible() ? ', y la app intenta reconocer la especie' : ''}.</p>
+        <div id="panel-ia" class="card" hidden aria-live="polite"></div>
         <div id="panel-medir" class="card" hidden></div>
-        <div id="panel-comparar" class="card" hidden></div>
       </div>
       <div class="field"><label for="c-notas">Notas</label><textarea id="c-notas" name="notas" placeholder="Qué funcionó, a qué hora picó, dónde exactamente…"></textarea></div>
       <label class="check"><input type="checkbox" id="c-suelta" name="suelta"> La devolví al agua</label>
@@ -460,26 +553,46 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
   let miniatura = null;
   form.querySelector('#c-peso').addEventListener('input', () => (pesoEsEstimado = false));
   const panelMedir = form.querySelector('#panel-medir');
-  const panelComparar = form.querySelector('#panel-comparar');
-  const abrirComparador = () => {
-    panelComparar.hidden = false;
-    montarComparador(panelComparar, {
-      miniatura,
-      zonaId: inZona.value,
-      alElegir: (nombre) => {
-        inEsp.value = nombre;
-        panelComparar.hidden = true;
-        comprobar();
-        inEsp.scrollIntoView({ block: 'center' });
-      },
-    });
+  const panelIA = form.querySelector('#panel-ia');
+  const elegir = (nombre) => {
+    inEsp.value = nombre;
+    comprobar();
+    inEsp.scrollIntoView({ block: 'center' });
   };
-  form.querySelector('#btn-comparar').addEventListener('click', () => (panelComparar.hidden ? abrirComparador() : (panelComparar.hidden = true)));
+  async function reconocer(paraIA) {
+    if (!iaDisponible()) return;
+    panelIA.hidden = false;
+    panelIA.innerHTML = '<p class="small">Reconociendo la especie…</p>';
+    try {
+      const res = await identificar(paraIA);
+      const porId = (id) => estado.especies.find((e) => e.id === id);
+      const e = porId(res.especie_id);
+      const alternativas = (res.alternativas || []).map(porId).filter(Boolean);
+      const foto = (x) => (x?.imagen ? `<img src="${esc(x.imagen.local || x.imagen.thumb)}" alt="" loading="lazy">` : '');
+      panelIA.innerHTML = `
+        <h4>Especie reconocida</h4>
+        ${res.especie_id === 'ninguna' ? '<p>No se ve un pez ni un cefalópodo en la foto. Prueba con otra más cerca.</p>' : `
+        <div class="ia-res">${foto(e)}<div class="stack" style="gap:2px">
+          <strong>${esc(e ? e.nombre : res.nombre || 'Especie no incluida en la app')}</strong>
+          <span class="muted small">Confianza ${num((res.confianza || 0) * 100)} %${e ? '' : ' · no está en la guía'}</span>
+        </div></div>
+        ${res.motivo ? `<p class="small">${esc(res.motivo)}</p>` : ''}
+        ${res.aviso ? `<div class="callout c-warn"><span>${esc(res.aviso)}</span></div>` : ''}
+        <div class="row"><button type="button" class="btn primary" id="ia-usar">Es esta</button></div>
+        ${alternativas.length ? `<p class="small muted">¿O es alguna de estas?</p><div class="comp-grid">${alternativas.map((a) => `<button type="button" class="comp-item" data-nombre="${esc(a.nombre)}">${foto(a)}<strong>${esc(a.nombre)}</strong></button>`).join('')}</div>` : ''}`}
+        <p class="muted small">Reconocimiento automático con IA: puede fallar con especies parecidas. Revisa antes de guardar.</p>`;
+      panelIA.querySelector('#ia-usar')?.addEventListener('click', () => elegir(e ? e.nombre : res.nombre || ''));
+      panelIA.querySelectorAll('[data-nombre]').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.nombre)));
+      if (!inEsp.value && e && res.confianza >= 0.7) elegir(e.nombre);
+    } catch (err) {
+      panelIA.innerHTML = `<div class="callout c-warn"><strong>No se pudo reconocer</strong><span>${esc(err.message)}</span></div>`;
+    }
+  }
   form.querySelector('#c-foto').addEventListener('change', async (ev) => {
     const f = ev.target.files?.[0];
     if (!f) return;
     try {
-      const { lienzo, miniatura: mini } = await cargarFoto(f);
+      const { lienzo, miniatura: mini, paraIA } = await cargarFoto(f);
       miniatura = mini;
       panelMedir.hidden = false;
       montarMedidor(panelMedir, lienzo, {
@@ -488,7 +601,7 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
           comprobar();
         },
       });
-      if (!inEsp.value) abrirComparador();
+      reconocer(paraIA);
     } catch (e) {
       aviso.innerHTML = `<div class="callout c-bad"><strong>No se pudo abrir la foto</strong><span>${esc(e.message)}</span></div>`;
     }

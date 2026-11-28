@@ -16,6 +16,9 @@ export const estado = {
   momento: 'ahora',
   zonaActiva: null,
   guiaTab: 'especies',
+  zonaPuntos: '',
+  creencias: false,
+  celdaSel: null,
 };
 
 async function cargarJSON(ruta, porDefecto) {

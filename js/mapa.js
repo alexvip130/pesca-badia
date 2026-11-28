@@ -13,8 +13,6 @@ let marcadorYo = null;
 const marcadores = new Map();
 let activo = null;
 
-// Profundidad: modelo digital del fondo de EMODnet (servicio WMS público).
-const BATI = { url: 'https://ows.emodnet-bathymetry.eu/wms', capa: 'emodnet:mean_multicolour,emodnet:contours' };
 
 const ICONOS = {
   escollera: '<svg viewBox="0 0 16 16"><path d="M1 12l3-4 3 2 3-5 5 7z" fill="currentColor"/></svg>',
@@ -44,14 +42,12 @@ export function iniciarMapa(el, { reservas, puertos = [], alElegirZona }) {
   );
   fondos.mapa.addTo(mapa);
 
-  // La rejilla de EMODnet tiene ~115 m: de cerca se ve en bloques y con huecos, así que se oculta a partir del zoom 13.
-  capaBati = L().tileLayer.wms(BATI.url, {
-    layers: BATI.capa,
-    format: 'image/png',
-    transparent: true,
-    opacity: 0.5,
-    maxZoom: 13,
-    attribution: 'Batimetría &copy; <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a>',
+  // Profundidad: imagen fija generada a partir de la rejilla EMODnet (~115 m), en franjas.
+  // Va dentro de la app: no parpadea al hacer zoom y funciona sin cobertura.
+  capaBati = L().imageOverlay('img/profundidad.png', [[39.36, 2.36], [39.62, 2.86]], {
+    opacity: 0.85,
+    interactive: false,
+    attribution: 'Profundidad &copy; <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a>',
   });
 
   capaPosidonia = L().tileLayer.wms('https://ideib.caib.es/geoserveis/services/public/GOIB_Posidonia_IB/MapServer/WMSServer', {

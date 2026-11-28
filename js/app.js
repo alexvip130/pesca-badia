@@ -23,6 +23,7 @@ function aplicarTema(t) {
     b.setAttribute('aria-label', `Cambiar tema (ahora ${NOMBRE_TEMA[t]})`);
   }
 }
+estado.creencias = leer('pescabadia.creencias', false) === true;
 let tema = leer('pescabadia.tema', 'auto');
 if (!TEMAS.includes(tema)) tema = 'auto';
 aplicarTema(tema);
@@ -96,7 +97,7 @@ function iniciarMapa() {
   $('#capa-reservas').addEventListener('change', (e) => mapa.verCapa('reservas', e.target.checked));
   $('#capa-zonas').addEventListener('change', (e) => mapa.verCapa('zonas', e.target.checked));
   const notas = {
-    bati: 'Profundidad aproximada (EMODnet, rejilla de unos 115 m): del azul claro (poco fondo) al oscuro. Al acercarte se oculta porque deja de ser fiable.',
+    bati: 'Profundidad (EMODnet, rejilla de unos 115 m): franjas de 0-5, 5-10, 10-20, 20-30, 30-50, 50-100 y más de 100 m, de claro a oscuro. Orientativa: junto a la orilla puede fallar.',
     posidonia: 'En verde, las praderas de posidonia cartografiadas por el Govern. Suelen ser fondos de sargo, salpa, vaca y calamar. Está protegida: no se puede fondear encima.',
   };
   const mostrarNota = () => {
