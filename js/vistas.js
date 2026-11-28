@@ -1,5 +1,6 @@
 // Vistas: Hoy, ficha de zona, comprobación GPS, Normas y Diario.
 import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable } from './estado.js';
+import { tarjetaExperiencia } from './ui.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora } from './ui.js';
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
@@ -433,6 +434,7 @@ export function renderZona(z, { alApuntar }) {
       ${z.peligros ? `<dt>Peligros</dt><dd>${esc(z.peligros)}</dd>` : ''}
     </dl>
     ${especies ? `<section class="stack"><h4>Especies citadas</h4><ul class="list">${especies}</ul>${z.en_reserva ? `<p class="small muted">Zona de reserva marina: se muestran sus tallas, que son mayores, y varias especies tienen cupo de 1 al día.</p>` : ''}</section>` : ''}
+    ${(() => { const ex = (estado.experiencias || []).filter((x) => x.zona === z.id); return ex.length ? `<section class="stack"><h4>Experiencias de pescadores locales</h4>${ex.map((x) => tarjetaExperiencia(x)).join('')}</section>` : ''; })()}
     ${z.notas ? `<p class="muted small">${esc(z.notas)}</p>` : ''}
     <div class="row">
       <a class="btn primary" href="${esc(como)}" target="_blank" rel="noopener">Cómo llegar</a>

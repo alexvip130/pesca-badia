@@ -5,6 +5,7 @@ export const estado = {
   zonas: [],
   especies: [],
   modalidades: [],
+  experiencias: [],
   normativa: null,
   reservas: null,
   meta: {},
@@ -32,18 +33,20 @@ async function cargarJSON(ruta, porDefecto) {
 }
 
 export async function cargarDatos() {
-  const [zonas, especies, normativa, reservas, modalidades] = await Promise.all([
+  const [zonas, especies, normativa, reservas, modalidades, experiencias] = await Promise.all([
     cargarJSON('data/zonas.json', { zonas: [] }),
     cargarJSON('data/especies.json', { especies: [] }),
     cargarJSON('data/normativa.json', null),
     cargarJSON('data/reservas.geojson', null),
     cargarJSON('data/modalidades.json', { modalidades: [] }),
+    cargarJSON('data/experiencias.json', { experiencias: [] }),
   ]);
   estado.zonas = (zonas.zonas || []).filter((z) => Number.isFinite(z.lat) && Number.isFinite(z.lon));
   estado.especies = especies.especies || [];
   estado.normativa = normativa;
   estado.reservas = reservas;
   estado.modalidades = modalidades.modalidades || [];
+  estado.experiencias = experiencias.experiencias || [];
   estado.meta = { zonas: zonas.actualizado, especies: especies.actualizado, modalidades: modalidades.actualizado };
 }
 

@@ -1,11 +1,12 @@
 // Guía: especies, modalidades, montajes y nudos, y primeros pasos.
 import { estado, tallaDe } from './estado.js';
-import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano } from './ui.js';
+import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano, tarjetaExperiencia } from './ui.js';
 
 const PESTANAS = [
   ['especies', 'Especies'],
   ['modalidades', 'Modalidades'],
   ['montajes', 'Montajes y nudos'],
+  ['experiencias', 'Experiencias'],
   ['empezar', 'Empezar'],
 ];
 
@@ -22,6 +23,7 @@ export function renderGuia(el, { especieAbierta = null, alAbrirZona } = {}) {
     if (estado.guiaTab === 'especies') pintarEspecies(cuerpo, especieAbierta);
     else if (estado.guiaTab === 'modalidades') pintarModalidades(cuerpo);
     else if (estado.guiaTab === 'montajes') cuerpo.innerHTML = MONTAJES_HTML;
+    else if (estado.guiaTab === 'experiencias') pintarExperiencias(cuerpo, alAbrirZona);
     else pintarEmpezar(cuerpo, alAbrirZona);
   };
   el.querySelectorAll('[data-gtab]').forEach((b) =>
@@ -295,6 +297,19 @@ const MONTAJES_HTML = `
   <h3>Nudos básicos</h3>
   ${NUDOS.map((n) => `<article class="card"><div class="stack" style="gap:2px"><h3>${n.titulo}</h3><span class="muted small">${n.uso}</span></div><ol class="steps">${n.pasos.map((p) => `<li>${p}</li>`).join('')}</ol></article>`).join('')}
   <p class="muted small">Practica los nudos en casa antes de salir. Moja siempre el nudo antes de apretarlo: el calor del roce debilita la línea.</p>`;
+
+// ---------- Experiencias de pescadores locales ----------
+function pintarExperiencias(cuerpo, alAbrirZona) {
+  const lista = estado.experiencias || [];
+  const nombre = (id) => estado.zonas.find((z) => z.id === id)?.nombre || id;
+  cuerpo.innerHTML = `
+    <p class="small">Lo que cuentan pescadores de la zona: dónde se ponen, con qué técnica pescan y qué sale. Es experiencia personal, no una norma ni una garantía de capturas.</p>
+    ${lista.length
+      ? lista.map((x) => `${tarjetaExperiencia(x, nombre(x.zona))}<div class="row" style="margin-top:-8px"><button type="button" class="btn" data-zona="${esc(x.zona)}">Ver la zona en el mapa</button></div>`).join('')
+      : '<div class="vacio">Todavía no hay experiencias.</div>'}
+    <div class="callout c-info"><strong>¿Pescas por aquí?</strong><span>Cuéntale tu experiencia a quien mantiene la app para que la añada. Indica la zona, desde dónde pescas, la técnica, qué sale y en qué época. No incluyas datos personales.</span></div>`;
+  cuerpo.querySelectorAll('[data-zona]').forEach((b) => b.addEventListener('click', () => alAbrirZona && alAbrirZona(b.dataset.zona)));
+}
 
 // ---------- Empezar ----------
 function pintarEmpezar(cuerpo, alAbrirZona) {

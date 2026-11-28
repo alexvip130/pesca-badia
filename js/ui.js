@@ -112,6 +112,22 @@ export const TECNICAS = {
   potera: 'Potera',
 };
 
+/** Tarjeta de una experiencia de pescador local. */
+export function tarjetaExperiencia(x, nombreZona) {
+  const fecha = x.fecha ? new Date(x.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  return `<article class="card experiencia">
+    <div class="entry"><div class="stack" style="gap:2px">
+      ${nombreZona ? `<strong>${esc(nombreZona)}</strong>` : ''}
+      <span class="muted small">${esc(x.autor || 'Pescador local')}${fecha ? ' · ' + esc(fecha) : ''}</span></div>
+      <span class="badge b-pescadores">Experiencia local</span></div>
+    <p>${esc(x.texto)}</p>
+    ${x.donde ? `<p class="small"><strong>Dónde:</strong> ${esc(x.donde)}</p>` : ''}
+    ${(x.tecnicas || []).length ? `<div class="row">${x.tecnicas.map((t) => `<span class="chip tec">${esc(t)}</span>`).join('')}</div>` : ''}
+    ${(x.especies || []).length ? `<p class="small"><strong>Salen:</strong> ${esc(x.especies.join(', '))}</p>` : ''}
+    ${x.consejo ? `<div class="callout c-info"><span>${esc(x.consejo)}</span></div>` : ''}
+  </article>`;
+}
+
 /** Avisos legales por zona: título y estilo. */
 export const AVISOS = {
   prohibido: ['c-bad', 'Prohibido pescar aquí'],
