@@ -1,6 +1,7 @@
 // Guía: especies, modalidades, montajes y nudos, y primeros pasos.
 import { estado, tallaDe } from './estado.js';
 import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano, tarjetaExperiencia } from './ui.js';
+import { todasExperiencias, cargarRemotas, formularioHTML, activarFormulario, moderacionHTML, activarModeracion, envioDisponible } from './experiencias.js';
 
 const PESTANAS = [
   ['especies', 'Especies'],
@@ -299,16 +300,31 @@ const MONTAJES_HTML = `
   <p class="muted small">Practica los nudos en casa antes de salir. Moja siempre el nudo antes de apretarlo: el calor del roce debilita la línea.</p>`;
 
 // ---------- Experiencias de pescadores locales ----------
-function pintarExperiencias(cuerpo, alAbrirZona) {
-  const lista = estado.experiencias || [];
-  const nombre = (id) => estado.zonas.find((z) => z.id === id)?.nombre || id;
+function pintarExperiencias(cuerpo, alAbrirZona, recargar = true) {
+  const lista = todasExperiencias();
+  const nombre = (x) => estado.zonas.find((z) => z.id === x.zona)?.nombre || x.zona_nombre || x.zona;
+  const filtro = cuerpo.dataset.filtroZona || '';
+  const visibles = filtro ? lista.filter((x) => x.zona === filtro) : lista;
+  const zonasCon = [...new Set(lista.map((x) => x.zona))];
   cuerpo.innerHTML = `
-    <p class="small">Lo que cuentan pescadores de la zona: dónde se ponen, con qué técnica pescan y qué sale. Es experiencia personal, no una norma ni una garantía de capturas.</p>
-    ${lista.length
-      ? lista.map((x) => `${tarjetaExperiencia(x, nombre(x.zona))}<div class="row" style="margin-top:-8px"><button type="button" class="btn" data-zona="${esc(x.zona)}">Ver la zona en el mapa</button></div>`).join('')
+    <p class="small">Lo que cuentan pescadores de la zona: dónde se ponen, con qué técnica pescan y qué sale. Es experiencia personal, revisada antes de publicarse, no una norma ni una garantía de capturas.</p>
+    ${formularioHTML()}
+    ${zonasCon.length > 1 ? `<div class="field"><label for="exp-filtro">Ver experiencias de</label><select id="exp-filtro"><option value="">Todas las zonas</option>${zonasCon.map((id) => `<option value="${esc(id)}" ${filtro === id ? 'selected' : ''}>${esc(nombre({ zona: id }))}</option>`).join('')}</select></div>` : ''}
+    ${visibles.length
+      ? visibles.map((x) => `${tarjetaExperiencia(x, nombre(x))}<div class="row" style="margin-top:-8px"><button type="button" class="btn" data-zona="${esc(x.zona)}">Ver la zona en el mapa</button></div>`).join('')
       : '<div class="vacio">Todavía no hay experiencias.</div>'}
-    <div class="callout c-info"><strong>¿Pescas por aquí?</strong><span>Cuéntale tu experiencia a quien mantiene la app para que la añada. Indica la zona, desde dónde pescas, la técnica, qué sale y en qué época. No incluyas datos personales.</span></div>`;
+    ${envioDisponible() ? '' : '<div class="callout c-info"><strong>¿Pescas por aquí?</strong><span>Cuéntale tu experiencia a quien mantiene la app para que la añada.</span></div>'}
+    ${moderacionHTML()}`;
   cuerpo.querySelectorAll('[data-zona]').forEach((b) => b.addEventListener('click', () => alAbrirZona && alAbrirZona(b.dataset.zona)));
+  cuerpo.querySelector('#exp-filtro')?.addEventListener('change', (ev) => {
+    cuerpo.dataset.filtroZona = ev.target.value;
+    pintarExperiencias(cuerpo, alAbrirZona, false);
+  });
+  activarFormulario(cuerpo);
+  activarModeracion(cuerpo, () => pintarExperiencias(cuerpo, alAbrirZona, false));
+  if (recargar) cargarRemotas().then(() => {
+    if (cuerpo.isConnected && estado.guiaTab === 'experiencias' && !cuerpo.querySelector('#exp-enviar[open]') && !cuerpo.querySelector('#exp-moderar[open]')) pintarExperiencias(cuerpo, alAbrirZona, false);
+  });
 }
 
 // ---------- Empezar ----------

@@ -5,6 +5,7 @@ import { cargarTiempo, construirSeries } from './tiempo.js';
 import * as mapa from './mapa.js';
 import { renderHoy, renderZona, renderAqui, renderNormas, renderDiario, evaluacionesActuales } from './vistas.js';
 import { renderGuia } from './guia.js';
+import { cargarRemotas } from './experiencias.js';
 
 const VISTAS = ['mapa', 'hoy', 'guia', 'normas', 'diario'];
 let mapaListo = false;
@@ -118,6 +119,16 @@ function abrirFicha(html) {
   s.hidden = false;
   $('#sheet-body').scrollTop = 0;
   $$('#sheet-body [data-zona]').forEach((b) => b.addEventListener('click', () => abrirZona(b.dataset.zona)));
+  $$('#sheet-body [data-tec-ficha]').forEach((b) =>
+    b.addEventListener('click', () => {
+      estado.tecnica = b.dataset.tecFicha;
+      const z = zonaPorId(estado.zonaActiva);
+      if (z) {
+        abrirFicha(renderZona(z, {}));
+        document.getElementById('prox-3d')?.scrollIntoView({ block: 'start' });
+      }
+    })
+  );
   $$('#sheet-body [data-apuntar]').forEach((b) =>
     b.addEventListener('click', () => {
       zonaDiario = b.dataset.apuntar;
@@ -234,6 +245,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   await cargarDatos();
   mostrar(vistaDesdeHash());
   actualizarTiempo();
+  cargarRemotas();
   if (!estado.zonas.length) console.info('Pesca Badia: sin zonas cargadas todavía.');
 })();
 

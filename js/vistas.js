@@ -1,6 +1,7 @@
 // Vistas: Hoy, ficha de zona, comprobación GPS, Normas y Diario.
 import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable } from './estado.js';
 import { tarjetaExperiencia } from './ui.js';
+import { todasExperiencias } from './experiencias.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora } from './ui.js';
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
@@ -424,6 +425,7 @@ export function renderZona(z, { alApuntar }) {
     ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
     ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
     ${ahoraHtml}
+    ${proximosDias(z)}
     <dl class="facts">
       ${z.fondo ? `<dt>Fondo</dt><dd>${esc(z.fondo)}</dd>` : ''}
       ${z.profundidad ? `<dt>Profundidad</dt><dd>${esc(z.profundidad)}</dd>` : ''}
@@ -434,7 +436,7 @@ export function renderZona(z, { alApuntar }) {
       ${z.peligros ? `<dt>Peligros</dt><dd>${esc(z.peligros)}</dd>` : ''}
     </dl>
     ${especies ? `<section class="stack"><h4>Especies citadas</h4><ul class="list">${especies}</ul>${z.en_reserva ? `<p class="small muted">Zona de reserva marina: se muestran sus tallas, que son mayores, y varias especies tienen cupo de 1 al día.</p>` : ''}</section>` : ''}
-    ${(() => { const ex = (estado.experiencias || []).filter((x) => x.zona === z.id); return ex.length ? `<section class="stack"><h4>Experiencias de pescadores locales</h4>${ex.map((x) => tarjetaExperiencia(x)).join('')}</section>` : ''; })()}
+    ${(() => { const ex = todasExperiencias().filter((x) => x.zona === z.id); return ex.length ? `<section class="stack"><h4>Experiencias de pescadores locales</h4>${ex.map((x) => tarjetaExperiencia(x)).join('')}</section>` : ''; })()}
     ${z.notas ? `<p class="muted small">${esc(z.notas)}</p>` : ''}
     <div class="row">
       <a class="btn primary" href="${esc(como)}" target="_blank" rel="noopener">Cómo llegar</a>
@@ -452,6 +454,55 @@ function medidasZona(z) {
   if (m.posidonia_150 != null)
     partes.push(`<dt>Posidonia</dt><dd>${m.posidonia_150 ? 'Hay pradera a menos de 150 m' : m.posidonia_400 ? 'Hay pradera entre 150 y 400 m' : 'No hay pradera cartografiada a menos de 400 m'}. <span class="muted small">Cartografía del Govern (IDEIB).</span></dd>`);
   return partes.join('');
+}
+
+// ---------- PRÓXIMOS 3 DÍAS EN UNA ZONA ----------
+const FMT_HORA_Z = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Madrid' });
+const FMT_DIA_Z = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
+const FMT_DIA_CORTO_Z = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });
+const HORAS_3D = [0, 3, 6, 9, 12, 15, 18, 21];
+function nivelNota(t) {
+  return t == null ? 'x' : t >= 8.5 ? 5 : t >= 7 ? 4 : t >= 5.5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0;
+}
+function proximosDias(z) {
+  const serie = serieZona(z.id);
+  if (!serie) return '';
+  const ahora = Date.now();
+  const hoy = FMT_DIA_Z.format(ahora);
+  const dias = new Map();
+  serie.forEach((h, k) => {
+    const dia = FMT_DIA_Z.format(h.t);
+    if (dia < hoy) return;
+    const hora = Number(FMT_HORA_Z.format(h.t));
+    if (!HORAS_3D.includes(hora)) return;
+    if (!dias.has(dia) && dias.size >= 3) return;
+    if (!dias.has(dia)) dias.set(dia, { t: h.t, celdas: {} });
+    const pasada = h.t < ahora - 3 * 3.6e6;
+    dias.get(dia).celdas[hora] = pasada ? null : { k, h, p: puntuar(z, serie, k, estado.tecnica, { creencias: estado.creencias }) };
+  });
+  if (!dias.size) return '';
+  const tecnicas = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting', 'fondo'];
+  const filas = [...dias.values()]
+    .map((d) => {
+      const celdas = HORAS_3D.map((hora) => {
+        const c = d.celdas[hora];
+        if (!c) return '<td><span class="hz pasada" title="Ya ha pasado">·</span></td>';
+        const bloq = z.aviso === 'prohibido' || c.p.bloqueo;
+        const r = rumbo(c.h.dir);
+        return `<td><div class="hz n${bloq ? 'x' : nivelNota(c.p.total)}" title="${esc(`${hora}:00 · ${bloq ? 'no se puede pescar' : 'nota ' + num(c.p.total, 1)} · ${r ? r.nombre + ' ' : ''}${num(c.h.viento)} kn · ola ${num(c.h.ola, 1)} m`)}">
+          <b>${bloq ? '–' : Math.round(c.p.total)}</b><small>${r ? esc(r.abrev) + ' ' : ''}${num(c.h.viento)}<br>${num(c.h.ola, 1)} m</small></div></td>`;
+      }).join('');
+      return `<tr><th scope="row">${esc(FMT_DIA_CORTO_Z.format(d.t))}</th>${celdas}</tr>`;
+    })
+    .join('');
+  return `<section class="stack" id="prox-3d">
+    <div class="section-head"><h4>Próximos 3 días</h4></div>
+    <div class="row">${tecnicas.map((t) => `<button type="button" class="chip" data-tec-ficha="${t}" aria-pressed="${estado.tecnica === t}">${TECNICAS[t]}</button>`).join('')}</div>
+    <div class="heat-wrap" role="region" aria-label="Condiciones de los próximos 3 días" tabindex="0">
+      <table class="heat"><thead><tr><th scope="col"><span class="sr">Día</span></th>${HORAS_3D.map((h) => `<th scope="col">${h}h</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>
+    </div>
+    <p class="muted small">Cada casilla: nota de 0 a 10 para la técnica elegida, viento (rumbo y nudos) y ola. Previsión de Open-Meteo, que se renueva cada hora; la app la actualiza sola cada 15 minutos.</p>
+  </section>`;
 }
 
 // ---------- ¿PUEDO PESCAR AQUÍ? ----------
