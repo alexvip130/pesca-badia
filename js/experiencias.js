@@ -31,11 +31,19 @@ export async function cargarRemotas() {
 }
 
 async function llamar(ruta, { metodo = 'GET', cuerpo, clave } = {}) {
-  const r = await fetch(`${API}${ruta}`, {
-    method: metodo,
-    headers: { 'Content-Type': 'application/json', ...(clave ? { 'X-Admin-Clave': clave } : {}) },
-    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-  });
+  if (clave && /[^ -~]/.test(clave)) {
+    throw new Error('La clave lleva ñ, tildes o símbolos especiales, que no se pueden enviar. Ponle en Cloudflare una clave solo con letras sin tilde y números.');
+  }
+  let r;
+  try {
+    r = await fetch(`${API}${ruta}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', ...(clave ? { 'X-Admin-Clave': clave } : {}) },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+  } catch {
+    throw new Error('No hay conexión con el servidor. Prueba de nuevo en un momento.');
+  }
   let datos = null;
   try {
     datos = await r.json();
@@ -168,7 +176,7 @@ export function activarModeracion(raiz, alCambiar) {
   }
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    clave = form.querySelector('#mod-clave').value;
+    clave = form.querySelector('#mod-clave').value.trim();
     form.querySelector('#mod-clave').value = '';
     pintar();
   });
