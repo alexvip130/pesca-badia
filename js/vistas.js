@@ -582,10 +582,9 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
         ${res.aviso ? `<div class="callout c-warn"><span>${esc(res.aviso)}</span></div>` : ''}
         <div class="row"><button type="button" class="btn primary" id="ia-usar">Es esta</button></div>
         ${alternativas.length ? `<p class="small muted">¿O es alguna de estas?</p><div class="comp-grid">${alternativas.map((a) => `<button type="button" class="comp-item" data-nombre="${esc(a.nombre)}">${foto(a)}<strong>${esc(a.nombre)}</strong></button>`).join('')}</div>` : ''}`}
-        <p class="muted small">Reconocimiento automático con IA: puede fallar con especies parecidas. Revisa antes de guardar.</p>`;
+        <p class="muted small">Reconocimiento automático con IA. Puede equivocarse con especies parecidas, y el porcentaje de confianza lo calcula la propia IA, así que no es una garantía. Compara con la foto de la guía y confirma tú con «Es esta», porque la talla legal depende de la especie.</p>`;
       panelIA.querySelector('#ia-usar')?.addEventListener('click', () => elegir(e ? e.nombre : res.nombre || ''));
       panelIA.querySelectorAll('[data-nombre]').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.nombre)));
-      if (!inEsp.value && e && res.confianza >= 0.7) elegir(e.nombre);
     } catch (err) {
       panelIA.innerHTML = `<div class="callout c-warn"><strong>No se pudo reconocer</strong><span>${esc(err.message)}</span></div>`;
     }
