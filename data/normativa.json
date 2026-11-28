@@ -1,6 +1,6 @@
 {
  "actualizado": "2026-11-27",
- "aviso": "Resumen de la pesca recreativa desde costa en Palma, Calvià y Llucmajor (aguas interiores de Baleares). Cada punto enlaza a su norma; si hay diferencias, manda la norma oficial.",
+ "aviso": "Resumen de la pesca recreativa desde costa en Mallorca (aguas interiores de Baleares). Cada punto enlaza a su norma; si hay diferencias, manda la norma oficial.",
  "secciones": [
   {
    "id": "pescarec",
@@ -245,6 +245,54 @@
      "etiqueta": "oficial",
      "norma": "Orden de 1/09/2006 (BOIB 128)",
      "url": "http://www.caib.es/eboibfront/pdf/VisPdf?action=VisHistoric&p_any=2006"
+    }
+   ]
+  },
+  {
+   "id": "reservas_isla",
+   "titulo": "Otras reservas de Mallorca",
+   "puntos": [
+    {
+     "texto": "Llevant (Cala Rajada): desde tierra solo martes, jueves, sábados, domingos y festivos, de sol a sol, sin autorización específica.",
+     "etiqueta": "oficial",
+     "norma": "Resolución de 8/02/2018 (BOIB 22); Orden APA/690/2018",
+     "url": "https://www.caib.es/eboibfront/pdf/es/2018/22/1001428"
+    },
+    {
+     "texto": "Llevant, parte estatal (aguas exteriores): 1 caña por persona con 4 anzuelos como máximo. Prohibidos el spinning, los señuelos tipo rapala o cucharilla, el jigging y el pez vivo como cebo.",
+     "etiqueta": "oficial",
+     "norma": "Orden APA/690/2018 (BOE 157, 29/06/2018)",
+     "url": "https://www.boe.es/boe/dias/2018/06/29/pdfs/BOE-A-2018-8990.pdf"
+    },
+    {
+     "texto": "Llevant, parte autonómica (aguas interiores): 1 línea por pescador con hasta 6 anzuelos. Si el spinning está permitido en esta parte no está claro.",
+     "etiqueta": "divulgativo",
+     "norma": "Decreto 71/2016; web de reservas marinas del Govern",
+     "url": "https://www.caib.es/sites/reservesmarines/ca/"
+    },
+    {
+     "texto": "Reserva integral del cabo de Ferrutx a la penya des Llamp: prohibida toda pesca, también desde tierra.",
+     "etiqueta": "oficial",
+     "norma": "Orden APA/690/2018, art. 3.1; Decreto 71/2016",
+     "url": "https://www.boe.es/boe/dias/2018/06/29/pdfs/BOE-A-2018-8990.pdf"
+    },
+    {
+     "texto": "Migjorn de Mallorca: desde tierra se puede todos los días con los aparejos de las reservas, salvo en el área de protección especial de cala Figuereta a punta des Baus, donde está prohibida toda pesca.",
+     "etiqueta": "oficial",
+     "norma": "Orden de 29/04/2005 (BOIB 73); Decreto 41/2015",
+     "url": "https://www.caib.es/sites/reservesmarines/ca/"
+    },
+    {
+     "texto": "Parque Nacional de Cabrera: la pesca recreativa no está autorizada (solo la profesional artesanal).",
+     "etiqueta": "divulgativo",
+     "norma": "Real Decreto 941/2001; MITECO",
+     "url": "https://www.miteco.gob.es/es/red-parques-nacionales/nuestros-parques/cabrera/"
+    },
+    {
+     "texto": "Puerto de Alcúdia: la ordenanza de la Autoridad Portuaria prohíbe pescar desde muelles y diques y en sus aguas (multa de 100 a 749 €). En los puertos de Ports IB rige la prohibición general de pescar dentro de la instalación; no hay zonas habilitadas.",
+     "etiqueta": "oficial",
+     "norma": "Ordenanza de convivencia cívica de la APB, arts. 2 y 20.9; Decreto 34/2014, art. 13.f",
+     "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
     }
    ]
   },
@@ -941,6 +989,182 @@
    "lon": 2.5988,
    "radio_m": 250,
    "regla": "Prohibido pescar dentro de la instalación portuaria y en su canal de acceso.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Puerto de Alcúdia (Autoridad Portuaria de Baleares) (círculo aproximado)",
+   "lat": 39.837,
+   "lon": 3.131,
+   "radio_m": 900,
+   "regla": "Prohibido pescar desde los muelles o con cualquier arte en dársenas y aguas portuarias (Ordenanza de convivencia cívica de la APB, art. 20.9; infracción tipo III, multa de 100 a 749 EUR). Vale para toda la zona de servicio; además, D34/2014 art. 13.f.",
+   "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+  },
+  {
+   "nombre": "Marina Alcudiamar (Port d'Alcúdia) (círculo aproximado)",
+   "lat": 39.8385,
+   "lon": 3.1339,
+   "radio_m": 400,
+   "regla": "Prohibido pescar desde los muelles o con cualquier arte en dársenas y aguas portuarias (Ordenanza de convivencia cívica de la APB, art. 20.9; infracción tipo III, multa de 100 a 749 EUR). Vale para toda la zona de servicio; además, D34/2014 art. 13.f. Está dentro de la zona de servicio del puerto de Alcúdia [inferencia: límite exacto sin contrastar con el plano].",
+   "url": "https://portsdebalears.com/sites/default/files/Ordenanza_Convivencia_Civica_final_imprimible%20%2B%20Anuncio%20BOE-A-2026-22874%20n%C2%BA%20271%2031102026.pdf"
+  },
+  {
+   "nombre": "Port d'Andratx (círculo aproximado)",
+   "lat": 39.546,
+   "lon": 2.3865,
+   "radio_m": 700,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Cala Bona (círculo aproximado)",
+   "lat": 39.6144,
+   "lon": 3.3922,
+   "radio_m": 300,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Cala Figuera (Santanyí) (círculo aproximado)",
+   "lat": 39.3317,
+   "lon": 3.1697,
+   "radio_m": 250,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Cala Rajada (círculo aproximado)",
+   "lat": 39.7095,
+   "lon": 3.4635,
+   "radio_m": 400,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de la Colònia de Sant Jordi (círculo aproximado)",
+   "lat": 39.3155,
+   "lon": 2.998,
+   "radio_m": 500,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Pollença (círculo aproximado)",
+   "lat": 39.9042,
+   "lon": 3.0849,
+   "radio_m": 600,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Portocolom (círculo aproximado)",
+   "lat": 39.4231,
+   "lon": 3.2614,
+   "radio_m": 500,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Porto Cristo (círculo aproximado)",
+   "lat": 39.5399,
+   "lon": 3.3346,
+   "radio_m": 450,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Portopetro (círculo aproximado)",
+   "lat": 39.3617,
+   "lon": 3.2112,
+   "radio_m": 350,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Port de Sóller (círculo aproximado)",
+   "lat": 39.7978,
+   "lon": 2.6947,
+   "radio_m": 500,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Marina Port d'Andratx (círculo aproximado)",
+   "lat": 39.5452,
+   "lon": 2.3898,
+   "radio_m": 350,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Reial Club Nàutic Pollença (círculo aproximado)",
+   "lat": 39.902,
+   "lon": 3.0814,
+   "radio_m": 250,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Marina de Bonaire (Alcúdia) (círculo aproximado)",
+   "lat": 39.8659,
+   "lon": 3.1445,
+   "radio_m": 300,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Club Nàutic Can Picafort (círculo aproximado)",
+   "lat": 39.7658,
+   "lon": 3.1604,
+   "radio_m": 350,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Club Nàutic Colònia de Sant Pere (círculo aproximado)",
+   "lat": 39.7371,
+   "lon": 3.2741,
+   "radio_m": 250,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Club Nàutic Serra Nova (Son Serra de Marina) (círculo aproximado)",
+   "lat": 39.7393,
+   "lon": 3.221,
+   "radio_m": 200,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Marina de Cala d'Or (círculo aproximado)",
+   "lat": 39.3715,
+   "lon": 3.2237,
+   "radio_m": 400,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Club Nàutic Sa Ràpita (círculo aproximado)",
+   "lat": 39.3615,
+   "lon": 2.9533,
+   "radio_m": 350,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Es gestión indirecta (concesión) dentro de la red de Ports IB; el club puede tener normas internas no consultadas.",
+   "url": "https://www.portsib.es/es/ports/mallorca"
+  },
+  {
+   "nombre": "Sant Elm (puerto y club) (círculo aproximado)",
+   "lat": 39.5785,
+   "lon": 2.3525,
+   "radio_m": 250,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Gestor no confirmado.",
+   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+  },
+  {
+   "nombre": "Port de Valldemossa (círculo aproximado)",
+   "lat": 39.718,
+   "lon": 2.5886,
+   "radio_m": 150,
+   "regla": "Prohibido pescar en canales de acceso y en el interior de instalaciones portuarias (D34/2014 art. 13.f). No se ha encontrado ninguna zona habilitada ni norma propia de pesca del gestor. Gestor no confirmado; no figura en la lista de Ports IB.",
    "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
   }
  ]

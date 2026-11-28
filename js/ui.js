@@ -118,6 +118,7 @@ export const AVISOS = {
   puerto: ['c-warn', 'Junto a un puerto'],
   reserva: ['c-warn', 'Reserva marina'],
   playa: ['c-info', 'Playa: horario de verano'],
+  verificar: ['c-warn', 'Revisa las normas del lugar'],
 };
 
 /** Restricciones que dependen del día y la hora (calculadas en el móvil). */

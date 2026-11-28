@@ -97,7 +97,7 @@ function iniciarMapa() {
   $('#capa-reservas').addEventListener('change', (e) => mapa.verCapa('reservas', e.target.checked));
   $('#capa-zonas').addEventListener('change', (e) => mapa.verCapa('zonas', e.target.checked));
   const notas = {
-    bati: 'Profundidad (EMODnet, rejilla de unos 115 m): franjas de 0-5, 5-10, 10-20, 20-30, 30-50, 50-100 y más de 100 m, de claro a oscuro. Orientativa: junto a la orilla puede fallar.',
+    bati: 'Profundidad de la bahía de Palma (EMODnet, rejilla de unos 115 m): franjas de 0-5, 5-10, 10-20, 20-30, 30-50, 50-100 y más de 100 m, de claro a oscuro. Orientativa: junto a la orilla puede fallar. En el resto de la isla, cada ficha de zona trae su profundidad medida.',
     posidonia: 'En verde, las praderas de posidonia cartografiadas por el Govern. Suelen ser fondos de sargo, salpa, vaca y calamar. Está protegida: no se puede fondear encima.',
   };
   const mostrarNota = () => {
