@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin cobertura con lo último que se haya visto.
-const VERSION = 'pescabadia-v10';
+const VERSION = 'pescabadia-v11';
 const NUCLEO = [
   './',
   './index.html',
