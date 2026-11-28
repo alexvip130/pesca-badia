@@ -423,7 +423,7 @@ export function renderZona(z, { alApuntar }) {
       ${z.nombre_ca && z.nombre_ca !== z.nombre ? `<span class="muted">${esc(z.nombre_ca)}</span>` : ''}
       <div class="row">${badge(z.confianza)}${(z.tecnicas || []).map((t) => `<span class="chip tec">${esc(TECNICAS[t] || t)}</span>`).join('')}</div>
     </div>
-    ${z.sin_datos_pesca ? `<div class="callout c-info"><strong>Todavía sin datos de pesca</strong><span>No hemos encontrado información fiable de pesca en este sitio. Te mostramos el mar, el viento y una nota general por técnica, pero la app no lo recomienda.${envioDisponible() ? ' Si pescas aquí, cuéntalo y ayudarás a completarlo.' : ''}</span></div>` : ''}
+    ${z.sin_datos_pesca && z.aviso !== 'prohibido' ? `<div class="callout c-info"><strong>Todavía sin datos de pesca</strong><span>No hemos encontrado información fiable de pesca en este sitio. Te mostramos el mar, el viento y una nota general por técnica, pero la app no lo recomienda.${envioDisponible() ? ' Si pescas aquí, cuéntalo y ayudarás a completarlo.' : ''}</span></div>` : ''}
     ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
     ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
     ${ahoraHtml}
