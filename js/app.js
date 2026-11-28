@@ -52,7 +52,7 @@ function pintar(vista) {
     if (!mapaListo) iniciarMapa();
     mapa.refrescarTamano();
   } else if (vista === 'hoy') {
-    renderHoy($('#v-hoy'), { alRecargar: () => actualizarTiempo(true), alAbrirZona: abrirZona, alAbrirEspecie: abrirEspecie });
+    renderHoy($('#v-hoy'), { alRecargar: () => actualizarTiempo(true), alAbrirZona: abrirZona, alAbrirEspecie: abrirEspecie, alRefrescar: () => actualizarTiempo(true, { silencioso: true }) });
   } else if (vista === 'guia') {
     renderGuia($('#v-guia'), { especieAbierta: especiePendiente, alAbrirZona: abrirZona });
     especiePendiente = null;
@@ -183,14 +183,14 @@ $('#btn-aqui').addEventListener('click', () => {
 });
 
 // ---------- Previsión ----------
-async function actualizarTiempo(forzar = false) {
+async function actualizarTiempo(forzar = false, { silencioso = false } = {}) {
   estado.cargandoTiempo = true;
   if (vistaDesdeHash() === 'hoy') pintar('hoy');
   try {
     estado.tiempo = await cargarTiempo(estado.zonas, { forzar });
     estado.series = construirSeries(estado.tiempo);
     estado.errorTiempo = null;
-    if (forzar) toast(estado.tiempo.error ? 'Sin conexión: se muestran los últimos datos guardados' : 'Previsión actualizada');
+    if (forzar && !silencioso) toast(estado.tiempo.error ? 'Sin conexión: se muestran los últimos datos guardados' : 'Previsión actualizada');
   } catch (e) {
     estado.errorTiempo = `No se pudo cargar la previsión (${e.message}).`;
   } finally {
@@ -204,6 +204,15 @@ async function actualizarTiempo(forzar = false) {
     if (z) abrirFicha(renderZona(z, {}));
   }
 }
+
+// Mientras la app está a la vista, renueva la previsión cada 15 minutos.
+function refrescoAutomatico() {
+  if (document.visibilityState === 'visible' && navigator.onLine && estado.tiempo && !estado.cargandoTiempo && Date.now() - estado.tiempo.ts > 15 * 60e3) {
+    actualizarTiempo(true, { silencioso: true });
+  }
+}
+setInterval(refrescoAutomatico, 60e3);
+document.addEventListener('visibilitychange', refrescoAutomatico);
 
 // ---------- Conexión y modo offline ----------
 function estadoRed() {

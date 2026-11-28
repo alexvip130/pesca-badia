@@ -4,7 +4,7 @@ import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flech
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
 import * as diario from './diario.js';
-import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES } from './puntuacion.js';
+import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar } from './puntuacion.js';
 import { guardar } from './ui.js';
 import { cargarFoto, montarMedidor, pesoEstimado, identificar, iaDisponible } from './captura.js';
 
@@ -51,7 +51,7 @@ function textoCondicion(h, exp) {
 }
 
 // ---------- HOY ----------
-export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
+export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar }) {
   const ahora = new Date();
   const fecha = fechaLarga(ahora);
   const s0 = estado.series ? estado.series[0] : null;
@@ -110,6 +110,8 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
       </div>
     </section>`;
   }
+
+  html += seccionCerca();
 
   // Sol y luna
   const so = sol(ahora);
@@ -196,7 +198,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
 
   el.querySelector('[data-accion="recargar"]')?.addEventListener('click', alRecargar);
   const repintar = (ancla) => {
-    renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie });
+    renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar });
     if (ancla) document.getElementById(ancla)?.scrollIntoView({ block: 'start' });
   };
   el.querySelectorAll('[data-tecnica]').forEach((b) =>
@@ -230,7 +232,89 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie }) {
     })
   );
   el.querySelectorAll('[data-zona]').forEach((b) => b.addEventListener('click', () => alAbrirZona(b.dataset.zona)));
+  el.querySelectorAll('[data-cerca]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!('geolocation' in navigator)) {
+        estado.cerca = { error: 'Este navegador no da la ubicación.' };
+        repintar('cerca');
+        return;
+      }
+      b.disabled = true;
+      b.textContent = 'Buscando tu posición…';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          estado.cerca = { lat: pos.coords.latitude, lon: pos.coords.longitude, precision: pos.coords.accuracy, ts: Date.now() };
+          if (alRefrescar && (!estado.tiempo || Date.now() - estado.tiempo.ts > 15 * 60e3)) await alRefrescar();
+          repintar('cerca');
+        },
+        (err) => {
+          estado.cerca = { error: err.code === 1 ? 'Sin permiso de ubicación. Actívalo en los ajustes del navegador.' : 'No se pudo obtener tu posición. Prueba al aire libre.' };
+          repintar('cerca');
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    })
+  );
   el.querySelectorAll('[data-especie]').forEach((b) => b.addEventListener('click', () => alAbrirEspecie(b.dataset.especie)));
+}
+
+// ---------- CERCA DE TI ----------
+function distanciaKm(a, b, c, d) {
+  const r = Math.PI / 180;
+  const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+}
+function seccionCerca() {
+  const c = estado.cerca;
+  const cabecera = `<div class="section-head"><h3>Cerca de ti</h3>${estado.tiempo ? `<span class="muted small">Previsión de las ${hora(new Date(estado.tiempo.ts))}</span>` : ''}</div>`;
+  if (!c || c.error) {
+    return `<section class="card" id="cerca">${cabecera}
+      <p class="small">Mira cómo están ahora mismo las 3 zonas más cercanas a ti: viento, ola, agua, semáforo y nota para tu técnica.</p>
+      ${c?.error ? `<div class="callout c-warn"><span>${esc(c.error)}</span></div>` : ''}
+      <div class="row"><button type="button" class="btn primary" data-cerca>Ver las 3 zonas más cercanas</button></div>
+      <p class="muted small">Tu ubicación se usa solo en el móvil y no se guarda.</p>
+    </section>`;
+  }
+  if (!estado.series) return `<section class="card" id="cerca">${cabecera}<div class="vacio">Hace falta la previsión para ver las condiciones.</div></section>`;
+  const cercanas = estado.zonas
+    .map((z) => ({ z, d: distanciaKm(c.lat, c.lon, z.lat, z.lon) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 3);
+  const tarjetas = cercanas
+    .map(({ z, d }) => {
+      const serie = serieZona(z.id);
+      if (!serie) return '';
+      const k = indiceAhora(serie);
+      const h = serie[k];
+      const p = puntuar(z, serie, k, estado.tecnica, { creencias: estado.creencias });
+      const restriccion = restriccionAhora(z);
+      let mejor = null;
+      for (let kk = k + 1; kk <= Math.min(serie.length - 1, k + 12); kk++) {
+        const q = puntuar(z, serie, kk, estado.tecnica, { creencias: estado.creencias });
+        if (!q.bloqueo && (!mejor || q.total > mejor.q.total)) mejor = { q, t: serie[kk].t };
+      }
+      const r = rumbo(h.dir);
+      const prohibido = z.aviso === 'prohibido';
+      return `<li class="card cerca-item">
+        <div class="entry"><div class="stack" style="gap:2px"><strong>${esc(z.nombre)}</strong>
+          <span class="muted small">${num(d, d < 10 ? 1 : 0)} km · ${esc(TIPOS_ZONA[z.tipo] || z.tipo)} · ${esc(z.municipio || '')}</span></div>
+          ${prohibido || p.bloqueo ? '<span class="nota nx">–</span>' : `<span class="nota n${nivel(p.total)}">${num(p.total, 1)}</span>`}</div>
+        <div class="row"><span class="pill s-${p.semaforo}">${esc(TEXTO_SEMAFORO[p.semaforo])}</span>${prohibido ? '<span class="pill s-rojo">Prohibido pescar</span>' : ''}</div>
+        ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'});font-weight:700">${esc(restriccion.texto)}</span>` : ''}
+        ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
+        ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
+        <span class="small">${r ? `${esc(r.nombre)} ${num(h.viento)} kn (rachas ${num(h.racha)})` : 'Viento sin dato'}${h.ola != null ? ` · ola ${num(h.ola, 1)} m${h.periodo != null ? `, ${num(h.periodo)} s` : ''}` : ''}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</span>
+        ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${num(mejor.q.total, 1)})</span>` : ''}
+        <div class="row"><button type="button" class="btn" data-zona="${esc(z.id)}">Ver la zona</button></div>
+      </li>`;
+    })
+    .join('');
+  return `<section class="stack" id="cerca">${cabecera}
+    <p class="muted small">A ${num(c.precision, 0)} m de precisión, con ${esc(TECNICAS[estado.tecnica])}. Nota de 0 a 10 para esta hora.</p>
+    <ul class="list">${tarjetas}</ul>
+    <div class="row"><button type="button" class="btn" data-cerca>Actualizar mi posición</button></div>
+    <p class="muted small">Es la previsión del modelo para la hora actual (Open-Meteo, se renueva cada hora). La app la refresca sola cada 15 minutos mientras está abierta. No es una medición en directo: mira siempre el mar antes de ponerte en la roca.</p>
+  </section>`;
 }
 
 // ---------- PUNTUACIÓN ----------
@@ -354,7 +438,7 @@ export function renderZona(z, { alApuntar }) {
       <a class="btn primary" href="${esc(como)}" target="_blank" rel="noopener">Cómo llegar</a>
       <button class="btn" type="button" data-apuntar="${esc(z.id)}">Apuntar captura aquí</button>
     </div>
-    ${fuentes ? `<section class="sources"><h4>Fuentes</h4>${fuentes}</section>` : ''}
+    ${fuentes || z.fuente_usuario ? `<section class="sources"><h4>Fuentes</h4>${z.fuente_usuario ? `<span>${esc(z.fuente_usuario)}</span>` : ''}${fuentes}</section>` : ''}
     <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`;
 }
 

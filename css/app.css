@@ -385,6 +385,8 @@ table.heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--s
 .heat-leyenda { display: flex; align-items: center; gap: 4px; }
 .heat-leyenda i { width: 22px; height: 12px; border-radius: 3px; display: inline-block; }
 .nota { font: 700 2rem/1 var(--font-display); padding: 6px 12px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.cerca-item { gap: 6px; }
+.cerca-item .nota { font-size: 1.5rem; padding: 4px 10px; }
 .factor { display: flex; flex-direction: column; gap: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .toast {
