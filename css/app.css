@@ -375,7 +375,7 @@ table.heat th, table.heat td { padding: 0; border: 0; background: transparent; t
 table.heat thead th { color: var(--ink-2); font-weight: 700; font-size: .72rem; padding: 4px 0; text-transform: none; letter-spacing: 0; }
 table.heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--surface); color: var(--ink); font-weight: 700; padding: 0 8px; white-space: nowrap; text-align: left; font-size: .8rem; text-transform: none; letter-spacing: 0; }
 .hc { width: 32px; height: 32px; border: 0; border-radius: 6px; font: 700 .9rem/1 var(--font-display); font-variant-numeric: tabular-nums; cursor: pointer; display: grid; place-items: center; padding: 0; }
-.hc.pasada { background: transparent; cursor: default; }
+.hc.pasada { background: transparent; cursor: default; color: var(--ink-2); font-weight: 400; }
 .hc.sel { outline: 3px solid var(--buoy); outline-offset: 1px; }
 .n0 { background: var(--s0); color: var(--s-ink); } .n1 { background: var(--s1); color: var(--s-ink); }
 .n2 { background: var(--s2); color: var(--s-ink); } .n3 { background: var(--s3); color: var(--s-ink); }

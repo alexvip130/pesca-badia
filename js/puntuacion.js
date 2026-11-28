@@ -5,7 +5,7 @@ import { sol, luna } from './astro.js';
 import { restriccionAhora, num } from './ui.js';
 import { estado } from './estado.js';
 
-export const HORAS_VISIBLES = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+export const HORAS_VISIBLES = Array.from({ length: 24 }, (_, h) => h); // las 24 horas, madrugada incluida
 const TORMENTA = new Set([95, 96, 99]);
 // Valor de la noche por técnica (según pescadores): el calamar entra de noche; el spinning rinde poco.
 const NOCHE = { eging: 90, fondo: 60, lrf: 55, surfcasting: 55, corcho: 45, rockfishing: 35, spinning: 10 };

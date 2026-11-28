@@ -256,6 +256,7 @@ function seccionPuntuacion() {
         return `<li class="entry small"><span><strong>${esc(capital(DIA_CORTO.format(d.ms)))}</strong></span><span>${m ? `<button type="button" class="chip hc-chip n${nivel(m.total)}" data-celda="${m.ms}">${num(m.total, 1)}</button> a las ${m.hora}:00${!estado.zonaPuntos && m.zona ? ` · ${esc(m.zona.nombre.split(' (')[0])}` : ''}` : '<span class="muted">sin horas posibles</span>'}</span></li>`;
       })
       .join('')}</ul>
+    <p class="muted small">De 0:00 a 23:00. Desliza la tabla a los lados para ver todas las horas; un punto gris es una hora que ya ha pasado.</p>
     <div class="heat-wrap" role="region" aria-label="Puntuación por día y hora" tabindex="0">
       <table class="heat">
         <thead><tr><th scope="col"><span class="sr">Día</span></th>${HORAS_VISIBLES.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
@@ -263,7 +264,8 @@ function seccionPuntuacion() {
           .map(
             (d) => `<tr><th scope="row">${esc(capital(DIA_CORTO.format(d.ms)))}</th>${HORAS_VISIBLES.map((hora) => {
               const c = d.celdas.find((x) => x.hora === hora);
-              if (!c || c.pasada) return '<td><span class="hc pasada" aria-hidden="true"></span></td>';
+              if (!c) return '<td><span class="hc pasada" title="Sin previsión para esta hora" aria-hidden="true">·</span></td>';
+              if (c.pasada) return '<td><span class="hc pasada" title="Ya ha pasado" aria-hidden="true">·</span></td>';
               if (c.total == null) return `<td><button type="button" class="hc nx" data-celda="${c.ms}" title="No se puede pescar a esta hora en la zona elegida" aria-label="${hora}:00, no se puede pescar">–</button></td>`;
               return `<td><button type="button" class="hc n${nivel(c.total)} ${estado.celdaSel === c.ms ? 'sel' : ''}" data-celda="${c.ms}" aria-label="${hora}:00, nota ${num(c.total, 1)}">${Math.round(c.total)}</button></td>`;
             }).join('')}</tr>`
