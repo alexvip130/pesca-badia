@@ -119,7 +119,8 @@ export function tablaPuntuaciones({ tecnica, zonaId = null, creencias = false })
 function calcularTabla({ tecnica, zonaId, creencias }) {
   const puntos = estado.tiempo.puntos;
   const indices = estado.zonas
-    .filter((z) => z.aviso !== 'prohibido' && (!zonaId || z.id === zonaId))
+    // Sin zona elegida, la "mejor zona" nunca es un punto junto a un puerto (dentro se prohíbe pescar).
+    .filter((z) => z.aviso !== 'prohibido' && (zonaId ? z.id === zonaId : z.aviso !== 'puerto'))
     .map((z) => ({ z, i: puntos.findIndex((p) => p.id === z.id) }))
     .filter((x) => x.i >= 0);
   const base = estado.series[0];
@@ -159,7 +160,7 @@ export function mejoresZonas(ms, tecnica, { creencias = false, limite = 4 } = {}
   if (!estado.series || !estado.tiempo) return [];
   const puntos = estado.tiempo.puntos;
   return estado.zonas
-    .filter((z) => z.aviso !== 'prohibido')
+    .filter((z) => z.aviso !== 'prohibido' && z.aviso !== 'puerto')
     .map((z) => {
       const i = puntos.findIndex((p) => p.id === z.id);
       if (i < 0) return null;

@@ -246,7 +246,7 @@ function seccionPuntuacion() {
   const zonasSel = estado.zonas.filter((z) => z.aviso !== 'prohibido');
   let html = `<div class="row">
       <div class="field" style="flex:1 1 220px"><label for="sel-zona-puntos">Dónde</label>
-        <select id="sel-zona-puntos"><option value="">La mejor zona en cada hora</option>${zonasSel.map((z) => `<option value="${esc(z.id)}" ${estado.zonaPuntos === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
+        <select id="sel-zona-puntos"><option value="">La mejor zona en cada hora (sin puertos)</option>${zonasSel.map((z) => `<option value="${esc(z.id)}" ${estado.zonaPuntos === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
       </div>
       <label class="check small" style="flex:1 1 220px"><input type="checkbox" id="chk-creencias" ${estado.creencias ? 'checked' : ''}> Contar también luna y presión (creencia popular, sin respaldo científico)</label>
     </div>
