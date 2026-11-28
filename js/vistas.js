@@ -342,7 +342,8 @@ export function renderZona(z, { alApuntar }) {
     <dl class="facts">
       ${z.fondo ? `<dt>Fondo</dt><dd>${esc(z.fondo)}</dd>` : ''}
       ${z.profundidad ? `<dt>Profundidad</dt><dd>${esc(z.profundidad)}</dd>` : ''}
-      ${r ? `<dt>Orientación</dt><dd>Mira al ${esc(r.nombre)} (${esc(r.abrev)}). Le entra mar con vientos de ese lado; con viento de tierra queda más abrigada. ${badge('inferencia')}</dd>` : ''}
+      ${r ? `<dt>Orientación</dt><dd>Mira al ${esc(r.nombre)} (${esc(r.abrev)}). Le entra mar con vientos de ese lado; con viento de tierra queda más abrigada. <span class="muted small">${z.mira_fuente === 'medida' ? 'Calculada con el relieve del fondo (EMODnet).' : ''}</span> ${badge('inferencia')}</dd>` : ''}
+      ${medidasZona(z)}
       ${z.condiciones ? `<dt>Mejor con</dt><dd>${esc(z.condiciones)}</dd>` : ''}
       ${z.acceso ? `<dt>Acceso</dt><dd>${esc(z.acceso)}</dd>` : ''}
       ${z.peligros ? `<dt>Peligros</dt><dd>${esc(z.peligros)}</dd>` : ''}
@@ -355,6 +356,16 @@ export function renderZona(z, { alApuntar }) {
     </div>
     ${fuentes ? `<section class="sources"><h4>Fuentes</h4>${fuentes}</section>` : ''}
     <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`;
+}
+
+function medidasZona(z) {
+  const m = z.medidas || {};
+  const prof = [250, 500, 1000].filter((d) => m[`prof_${d}`] != null).map((d) => `${num(m[`prof_${d}`], 0)} m a ${d >= 1000 ? '1 km' : d + ' m'}`);
+  const partes = [];
+  if (prof.length) partes.push(`<dt>Profundidad medida</dt><dd>Mar adentro, aprox.: ${esc(prof.join(' · '))}. <span class="muted small">Rejilla EMODnet de unos 115 m: junto a la orilla puede fallar.</span></dd>`);
+  if (m.posidonia_150 != null)
+    partes.push(`<dt>Posidonia</dt><dd>${m.posidonia_150 ? 'Hay pradera a menos de 150 m' : m.posidonia_400 ? 'Hay pradera entre 150 y 400 m' : 'No hay pradera cartografiada a menos de 400 m'}. <span class="muted small">Cartografía del Govern (IDEIB).</span></dd>`);
+  return partes.join('');
 }
 
 // ---------- ¿PUEDO PESCAR AQUÍ? ----------
