@@ -1,0 +1,65 @@
+# Copia de seguridad de los datos del servidor (avisos de AEMET y experiencias aprobadas).
+# En España, durante los partidos de LaLiga, varias operadoras bloquean IP de Cloudflare y la app no llega a su servidor.
+# Esta tarea copia los datos cada 15 minutos a la rama "datos" de este repositorio; la app los lee desde
+# raw.githubusercontent.com cuando Cloudflare no responde. Si una fuente falla, se conserva la última copia buena.
+name: Copia de datos
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/espejo.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: espejo
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Copiar avisos y experiencias
+        env:
+          SERVIDOR: https://pesca-badia-ia.alexvip130.workers.dev
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          URL="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          if git clone -q --depth 1 --branch datos "$URL" datos 2>/dev/null; then
+            cd datos && rm -rf .git
+          else
+            mkdir datos && cd datos
+          fi
+          ahora=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for nombre in avisos experiencias; do
+            if curl -sf -m 40 -A "pesca-badia-espejo/1.0" "$SERVIDOR/$nombre" -o nuevo.json \
+               && python3 -c "import json,sys; d=json.load(open('nuevo.json')); assert isinstance(d.get(sys.argv[1]), list)" "$nombre"; then
+              mv nuevo.json "$nombre.json"
+              echo "$nombre: copiado"
+            else
+              rm -f nuevo.json
+              echo "$nombre: el servidor no respondió bien; se conserva la copia anterior"
+            fi
+          done
+          python3 - "$ahora" <<'PY'
+          import json, os, sys
+          estado = {"copiado": sys.argv[1], "archivos": {}}
+          for n in ("avisos", "experiencias"):
+              if os.path.exists(n + ".json"):
+                  estado["archivos"][n] = json.load(open(n + ".json")).get("actualizado")
+          json.dump(estado, open("estado.json", "w"), ensure_ascii=False)
+          PY
+          git init -q && git checkout -q -b datos
+          git add -A
+          git commit -q -m "Copia de datos $ahora"
+          git push -q -f "$URL" datos
+          echo "Rama datos actualizada ($ahora)"
