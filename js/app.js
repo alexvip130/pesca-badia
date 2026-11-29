@@ -8,6 +8,7 @@ import { renderGuia } from './guia.js';
 import { cargarRemotas } from './experiencias.js';
 import { cargarAvisos, htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { activarSalida } from './compartir.js';
+import { alternarFavorito } from './favoritos.js';
 
 const VISTAS = ['mapa', 'hoy', 'guia', 'normas', 'diario'];
 let mapaListo = false;
@@ -121,6 +122,15 @@ function abrirFicha(html) {
   s.hidden = false;
   $('#sheet-body').scrollTop = 0;
   activarSalida($('#sheet-body'));
+  $$('#sheet-body [data-fav]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const fav = alternarFavorito(b.dataset.fav);
+      b.setAttribute('aria-pressed', String(fav));
+      b.textContent = fav ? '★ En Mis sitios' : '☆ Guardar en Mis sitios';
+      toast(fav ? 'Guardado en Mis sitios' : 'Quitado de Mis sitios');
+      if (mapaListo) mapa.marcarActivo(estado.zonaActiva, estado.zonas, estadoMarcadores(), abrirZona);
+    })
+  );
   $$('#sheet-body [data-zona]').forEach((b) => b.addEventListener('click', () => abrirZona(b.dataset.zona)));
   $$('#sheet-body [data-tec-ficha]').forEach((b) =>
     b.addEventListener('click', () => {

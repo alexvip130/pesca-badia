@@ -4,8 +4,10 @@ import { tarjetaExperiencia } from './ui.js';
 import { todasExperiencias, envioDisponible } from './experiencias.js';
 import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { formularioSalida, activarSalida } from './compartir.js';
+import { htmlResumen } from './resumen.js';
+import { favoritos, esFavorito } from './favoritos.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
-import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
+import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION, calidadDato } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
 import * as diario from './diario.js';
 import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar } from './puntuacion.js';
@@ -85,18 +87,20 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
     <div class="metrics">
       <div class="metric hero">
         ${flecha(h.dir, 'wind-arrow')}
+        ${marca(calidadDato(h.viento, 'viento', estado.tecnica, { racha: h.racha }))}
         <div class="stack" style="gap:0">
           <span class="metric-k">Viento</span>
           <span class="metric-v">${r ? esc(r.nombre) : '–'} <small>${r ? esc(r.cardinal) : ''}</small></span>
           <span class="metric-s">${num(h.viento)} kn · fuerza ${bf ?? '–'} (${esc(NOMBRE_BEAUFORT[bf] || '')}) · rachas ${num(h.racha)} kn</span>
         </div>
       </div>
-      <div class="metric"><span class="metric-k">Ola</span><span class="metric-v">${num(h.ola, 1)}<small>m</small></span><span class="metric-s">${h.periodo != null ? `periodo ${num(h.periodo)} s` : ''}${h.olaDir != null ? ` · del ${esc(rumbo(h.olaDir)?.nombre || '')}` : ''}</span></div>
-      <div class="metric"><span class="metric-k">Mar de fondo</span><span class="metric-v">${num(h.mar, 1)}<small>m</small></span><span class="metric-s">${h.marPeriodo != null ? `periodo ${num(h.marPeriodo)} s` : ''}${h.marDir != null ? ` · del ${esc(rumbo(h.marDir)?.nombre || '')}` : ''}</span></div>
+      <div class="metric">${marca(calidadDato(h.ola, 'ola', estado.tecnica))}<span class="metric-k">Ola</span><span class="metric-v">${num(h.ola, 1)}<small>m</small></span><span class="metric-s">${h.periodo != null ? `periodo ${num(h.periodo)} s` : ''}${h.olaDir != null ? ` · del ${esc(rumbo(h.olaDir)?.nombre || '')}` : ''}</span></div>
+      <div class="metric">${marca(calidadDato(h.mar, 'ola', estado.tecnica, { sinMinimo: true }))}<span class="metric-k">Mar de fondo</span><span class="metric-v">${num(h.mar, 1)}<small>m</small></span><span class="metric-s">${h.marPeriodo != null ? `periodo ${num(h.marPeriodo)} s` : ''}${h.marDir != null ? ` · del ${esc(rumbo(h.marDir)?.nombre || '')}` : ''}</span></div>
       <div class="metric"><span class="metric-k">Agua</span><span class="metric-v">${num(h.agua, 1)}<small>°C</small></span><span class="metric-s">temperatura en superficie</span></div>
       <div class="metric"><span class="metric-k">Presión</span><span class="metric-v">${num(h.presion)}<small>hPa</small></span><span class="metric-s">${tp ? `${tp.texto} (${tp.d > 0 ? '+' : ''}${num(tp.d, 1)} en 3 h)` : ''}</span></div>
-      <div class="metric"><span class="metric-k">Aire</span><span class="metric-v">${num(h.temp)}<small>°C</small></span><span class="metric-s">nubes ${num(h.nubes)} % · lluvia ${num(h.lluviaProb)} %</span></div>
-    </div>`;
+      <div class="metric">${marca(calidadDato(h.lluviaProb, 'lluvia', estado.tecnica))}<span class="metric-k">Aire</span><span class="metric-v">${num(h.temp)}<small>°C</small></span><span class="metric-s">nubes ${num(h.nubes)} % · lluvia ${num(h.lluviaProb)} %</span></div>
+    </div>
+    <p class="muted small leyenda-marcas"><span class="marca bien"></span> bien <span class="marca regular"></span> regular <span class="marca mal"></span> mal para ${esc(TECNICAS[estado.tecnica])} (viento, ola y lluvia). El agua y la presión no llevan color: no hay una regla fiable.</p>`;
 
     // Próximas horas
     const desde = Math.max(0, k);
@@ -117,6 +121,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
     </section>`;
   }
 
+  html += seccionFavoritos();
   html += seccionCerca();
   html += formularioSalida();
 
@@ -272,6 +277,45 @@ function distanciaKm(a, b, c, d) {
   const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(x));
 }
+/** Tarjeta con las condiciones de ahora de una zona (Cerca de ti y Mis sitios). `sub` ya va escapado. */
+function tarjetaAhora(z, sub) {
+  const serie = serieZona(z.id);
+  if (!serie) return '';
+  const k = indiceAhora(serie);
+  const h = serie[k];
+  const p = puntuar(z, serie, k, estado.tecnica, { creencias: estado.creencias });
+  const restriccion = restriccionAhora(z);
+  let mejor = null;
+  for (let kk = k + 1; kk <= Math.min(serie.length - 1, k + 12); kk++) {
+    const q = puntuar(z, serie, kk, estado.tecnica, { creencias: estado.creencias });
+    if (!q.bloqueo && (!mejor || q.total > mejor.q.total)) mejor = { q, t: serie[kk].t };
+  }
+  const r = rumbo(h.dir);
+  const prohibido = z.aviso === 'prohibido';
+  return `<li class="card cerca-item">
+    <div class="entry"><div class="stack" style="gap:2px"><strong>${esc(z.nombre)}</strong>
+      <span class="muted small">${sub}</span></div>
+      ${prohibido || p.bloqueo ? '<span class="nota nx">–</span>' : `<span class="nota n${nivel(p.total)}">${num(p.total, 1)}</span>`}</div>
+    <div class="row"><span class="pill s-${p.semaforo}">${esc(TEXTO_SEMAFORO[p.semaforo])}</span>${prohibido ? '<span class="pill s-rojo">Prohibido pescar</span>' : ''}</div>
+    ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'});font-weight:700">${esc(restriccion.texto)}</span>` : ''}
+    ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
+    ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
+    ${z.sin_datos_pesca ? '<span class="small muted">Sin datos de pesca: solo el estado del mar.</span>' : ''}
+    <span class="small">${r ? `${esc(r.nombre)} ${num(h.viento)} kn (rachas ${num(h.racha)})` : 'Viento sin dato'}${h.ola != null ? ` · ola ${num(h.ola, 1)} m${h.periodo != null ? `, ${num(h.periodo)} s` : ''}` : ''}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</span>
+    ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${num(mejor.q.total, 1)})</span>` : ''}
+    <div class="row"><button type="button" class="btn" data-zona="${esc(z.id)}">Ver la zona</button></div>
+  </li>`;
+}
+
+/** "Mis sitios": las zonas favoritas con sus condiciones de ahora. */
+function seccionFavoritos() {
+  const zs = favoritos().map(zonaPorId).filter(Boolean);
+  if (!zs.length) return `<p class="muted small" id="mis-sitios">★ Guarda tus sitios con «Guardar en Mis sitios» en la ficha de cada zona y aquí verás cómo están ahora.</p>`;
+  if (!estado.series) return `<p class="muted small" id="mis-sitios">Mis sitios: hace falta la previsión para ver cómo están ahora.</p>`;
+  return `<section class="stack" id="mis-sitios"><div class="section-head"><h3>Mis sitios</h3><span class="muted small">con ${esc(TECNICAS[estado.tecnica])}</span></div>
+    <ul class="list">${zs.map((z) => tarjetaAhora(z, `${esc(TIPOS_ZONA[z.tipo] || z.tipo)} · ${esc(z.municipio || '')}`)).join('')}</ul></section>`;
+}
+
 function seccionCerca() {
   const c = estado.cerca;
   const cabecera = `<div class="section-head"><h3>Cerca de ti</h3>${estado.tiempo ? `<span class="muted small">Previsión de las ${hora(new Date(estado.tiempo.ts))}</span>` : ''}</div>`;
@@ -289,34 +333,7 @@ function seccionCerca() {
     .sort((a, b) => a.d - b.d)
     .slice(0, 3);
   const tarjetas = cercanas
-    .map(({ z, d }) => {
-      const serie = serieZona(z.id);
-      if (!serie) return '';
-      const k = indiceAhora(serie);
-      const h = serie[k];
-      const p = puntuar(z, serie, k, estado.tecnica, { creencias: estado.creencias });
-      const restriccion = restriccionAhora(z);
-      let mejor = null;
-      for (let kk = k + 1; kk <= Math.min(serie.length - 1, k + 12); kk++) {
-        const q = puntuar(z, serie, kk, estado.tecnica, { creencias: estado.creencias });
-        if (!q.bloqueo && (!mejor || q.total > mejor.q.total)) mejor = { q, t: serie[kk].t };
-      }
-      const r = rumbo(h.dir);
-      const prohibido = z.aviso === 'prohibido';
-      return `<li class="card cerca-item">
-        <div class="entry"><div class="stack" style="gap:2px"><strong>${esc(z.nombre)}</strong>
-          <span class="muted small">${num(d, d < 10 ? 1 : 0)} km · ${esc(TIPOS_ZONA[z.tipo] || z.tipo)} · ${esc(z.municipio || '')}</span></div>
-          ${prohibido || p.bloqueo ? '<span class="nota nx">–</span>' : `<span class="nota n${nivel(p.total)}">${num(p.total, 1)}</span>`}</div>
-        <div class="row"><span class="pill s-${p.semaforo}">${esc(TEXTO_SEMAFORO[p.semaforo])}</span>${prohibido ? '<span class="pill s-rojo">Prohibido pescar</span>' : ''}</div>
-        ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'});font-weight:700">${esc(restriccion.texto)}</span>` : ''}
-        ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
-        ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
-        ${z.sin_datos_pesca ? '<span class="small muted">Sin datos de pesca: solo el estado del mar.</span>' : ''}
-        <span class="small">${r ? `${esc(r.nombre)} ${num(h.viento)} kn (rachas ${num(h.racha)})` : 'Viento sin dato'}${h.ola != null ? ` · ola ${num(h.ola, 1)} m${h.periodo != null ? `, ${num(h.periodo)} s` : ''}` : ''}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</span>
-        ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${num(mejor.q.total, 1)})</span>` : ''}
-        <div class="row"><button type="button" class="btn" data-zona="${esc(z.id)}">Ver la zona</button></div>
-      </li>`;
-    })
+    .map(({ z, d }) => tarjetaAhora(z, `${num(d, d < 10 ? 1 : 0)} km · ${esc(TIPOS_ZONA[z.tipo] || z.tipo)} · ${esc(z.municipio || '')}`))
     .join('');
   return `<section class="stack" id="cerca">${cabecera}
     <p class="muted small">A ${num(c.precision, 0)} m de precisión, con ${esc(TECNICAS[estado.tecnica])}. Nota de 0 a 10 para esta hora.</p>
@@ -325,6 +342,9 @@ function seccionCerca() {
     <p class="muted small">Es la previsión del modelo para la hora actual (Open-Meteo, se renueva cada hora). La app la refresca sola cada 15 minutos mientras está abierta. No es una medición en directo: mira siempre el mar antes de ponerte en la roca.</p>
   </section>`;
 }
+
+const NOMBRE_CALIDAD = { bien: 'Bien', regular: 'Regular', mal: 'Mal' };
+const marca = (c) => (c ? `<span class="marca ${c}" role="img" aria-label="${NOMBRE_CALIDAD[c]} para ${esc(TECNICAS[estado.tecnica])}" title="${NOMBRE_CALIDAD[c]} para ${esc(TECNICAS[estado.tecnica])}"></span>` : '');
 
 // ---------- PUNTUACIÓN ----------
 const DIA_CORTO = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });
@@ -428,11 +448,13 @@ export function renderZona(z, { alApuntar }) {
       <h2>${esc(z.nombre)}</h2>
       ${z.nombre_ca && z.nombre_ca !== z.nombre ? `<span class="muted">${esc(z.nombre_ca)}</span>` : ''}
       <div class="row">${badge(z.confianza)}${(z.tecnicas || []).map((t) => `<span class="chip tec">${esc(TECNICAS[t] || t)}</span>`).join('')}</div>
+      <div class="row"><button type="button" class="btn fav" data-fav="${esc(z.id)}" aria-pressed="${esFavorito(z.id)}">${esFavorito(z.id) ? '★ En Mis sitios' : '☆ Guardar en Mis sitios'}</button></div>
     </div>
     ${z.sin_datos_pesca && z.aviso !== 'prohibido' ? `<div class="callout c-info"><strong>Todavía sin datos de pesca</strong><span>No hemos encontrado información fiable de pesca en este sitio. Te mostramos el mar, el viento y una nota general por técnica, pero la app no lo recomienda.${envioDisponible() ? ' Si pescas aquí, cuéntalo y ayudarás a completarlo.' : ''}</span></div>` : ''}
     ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
     ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
     ${htmlAvisosZona(z)}
+    ${htmlResumen(z, s)}
     ${ahoraHtml}
     ${proximosDias(z)}
     <dl class="facts">

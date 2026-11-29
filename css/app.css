@@ -194,6 +194,22 @@ main { grid-area: main; position: relative; min-height: 0; overflow: hidden; }
 .mk.s-rojo { border-color: var(--bad); }
 .mk.prohibido { background: var(--bad); color: #fff; border-color: var(--bad); opacity: .85; }
 .mk.sin-datos { border-style: dashed; opacity: .78; }
+.mk { position: relative; }
+.mk-fav { position: absolute; top: -9px; right: -9px; font-size: 13px; line-height: 1; color: #f5c518; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.metric { position: relative; }
+.marca { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; }
+.metric > .marca { position: absolute; top: 12px; right: 12px; }
+.marca.bien { background: var(--ok); }
+.marca.regular { background: var(--warn); }
+.marca.mal { background: var(--bad); }
+.leyenda-marcas .marca { width: 16px; margin: 0 2px 0 6px; }
+.leyenda-marcas .marca:first-child { margin-left: 0; }
+.motivos { gap: 6px; }
+.motivo { font-size: .86rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
+.motivo.a-favor { background: var(--ok-soft); border-color: var(--ok); }
+.motivo.en-contra { background: var(--warn-soft); border-color: var(--warn); }
+.resumen details summary { cursor: pointer; color: var(--sea); font-weight: 700; }
+.btn.fav[aria-pressed="true"] { border-color: #f5c518; }
 .mk.activo { transform: scale(1.25); background: var(--buoy); color: #fff; opacity: 1; }
 .yo-dot { width: 18px; height: 18px; border-radius: 50%; background: #1e88e5; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(30,136,229,.25); }
 

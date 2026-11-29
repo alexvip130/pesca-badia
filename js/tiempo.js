@@ -194,5 +194,22 @@ export function evaluar(zona, h, tecnica, { esNoche = false } = {}) {
   return { semaforo, puntos, exp, tieneTecnica };
 }
 
+/** Calidad de un dato para la técnica: 'bien', 'regular', 'mal' o null si no hay regla. */
+// `racha`: las rachas empeoran el viento como en el semáforo (22 kn ámbar, 30 kn rojo).
+// `sinMinimo`: para el mar de fondo, que es solo una parte de la ola: no se le pide un mínimo.
+export function calidadDato(v, tipo, tecnica, { racha = null, sinMinimo = false } = {}) {
+  if (v == null) return null;
+  if (tipo === 'lluvia') return v < 30 ? 'bien' : v <= 60 ? 'regular' : 'mal';
+  const rango = (PREFERENCIAS[tecnica] || PREFERENCIAS.spinning)[tipo];
+  if (!rango) return null;
+  const [min, max, malo] = rango;
+  let c = v >= malo ? 'mal' : v > max || (!sinMinimo && v < min) ? 'regular' : 'bien';
+  if (tipo === 'viento' && racha != null) {
+    if (racha >= 30) c = 'mal';
+    else if (racha >= 22 && c === 'bien') c = 'regular';
+  }
+  return c;
+}
+
 export const TEXTO_SEMAFORO = { verde: 'Buenas condiciones', ambar: 'Con precaución', rojo: 'Peligroso', gris: 'Sin datos' };
 export const TEXTO_EXPOSICION = { mar: 'de cara (entra del mar)', tierra: 'de espaldas (sopla de tierra)', lateral: 'lateral' };
