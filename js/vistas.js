@@ -5,6 +5,7 @@ import { todasExperiencias, envioDisponible } from './experiencias.js';
 import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { formularioSalida, activarSalida } from './compartir.js';
 import { htmlResumen } from './resumen.js';
+import { olaEnPuesto, estadoAgua } from './estimaciones.js';
 import { favoritos, esFavorito } from './favoritos.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION, calidadDato } from './tiempo.js';
@@ -423,10 +424,15 @@ export function renderZona(z, { alApuntar }) {
     const filas = TECNICAS_HOY.filter((t) => !z.tecnicas?.length || z.tecnicas.includes(t))
       .map((t) => ({ t, e: evaluar(z, h, t, { esNoche: esDeNoche(Date.now(), z.lat, z.lon) }) }));
     const exp = filas[0]?.e.exp;
+    const op = olaEnPuesto(z, h);
+    const ag = estadoAgua(z, s, indiceAhora(s));
+    const ro = h.olaDir != null ? rumbo(h.olaDir) : null;
     ahoraHtml = `<div class="card">
       <h4>Ahora aquí</h4>
       <p>${esc(textoCondicion(h, exp)) || 'Sin datos'}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</p>
       ${exp ? `<p class="muted small">El viento le entra ${esc(TEXTO_EXPOSICION[exp])}.</p>` : ''}
+      ${op ? `<p class="small"><strong>Ola en el puesto ≈ ${num(op.altura, 1)} m</strong> <span class="muted">(estimación; en mar abierto ${num(h.ola, 1)} m${ro ? ` del ${esc(ro.nombre)}` : ''}, ${op.dif <= 45 ? 'le entra de frente' : op.dif >= 120 ? 'le llega por detrás: costa protegida' : 'le entra de lado'})</span></p>` : ''}
+      ${ag ? `<p class="small"><strong>Agua ${ag.estado === 'clara' ? 'probablemente clara' : ag.estado === 'tomada' ? 'probablemente tomada' : 'algo tomada'}</strong> <span class="muted">(estimación: ${num(ag.lluvia, 0)} mm de lluvia${ag.olaMax != null ? ` y ola de hasta ${num(ag.olaMax, 1)} m en el puesto` : ''} en las últimas 24 h)</span></p>` : ''}
       <div class="row">${filas.map(({ t, e }) => `<span class="pill s-${e.semaforo}" title="${esc(TEXTO_SEMAFORO[e.semaforo])}">${TECNICAS[t]} ${e.puntos}</span>`).join('')}</div>
     </div>`;
   }
@@ -640,6 +646,8 @@ function condicionesAhora(zonaId) {
   return Object.keys(c).length ? c : null;
 }
 
+// Especies que hay que declarar en PescaREC desde costa (normativa.json, sección «pescarec»).
+const PESCAREC = new Set(['llobarro', 'llampuga', 'llenguado']);
 export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {}) {
   const lista = diario.listar();
   const st = diario.estadisticas(lista);
@@ -803,8 +811,8 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
         pesoEsEstimado = true;
       });
     }
-    if (ficha && ['llobarro', 'llampuga'].includes(ficha.id))
-      aviso.innerHTML += `<div class="callout c-info"><strong>Declárala en PescaREC</strong><span>La ${esc(ficha.nombre.toLowerCase())} pescada desde costa se declara en la app PescaREC del Ministerio en las 24 horas siguientes, también si la sueltas.</span></div>`;
+    if (ficha && PESCAREC.has(ficha.id))
+      aviso.innerHTML += `<div class="callout c-info"><strong>Declárala en PescaREC</strong><span>${esc(ficha.nombre.split(' /')[0])}: si la pescas desde costa, se declara en la app PescaREC del Ministerio en las 24 horas siguientes al fin de la jornada, también si la sueltas.</span><a class="small" href="https://www.mapa.gob.es/ca/pesca/temas/pesca-maritima-de-recreo/pesca-rec" target="_blank" rel="noopener">Página oficial de PescaREC</a></div>`;
   };
   inEsp.addEventListener('input', comprobar);
   inTalla.addEventListener('input', comprobar);

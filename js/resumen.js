@@ -6,6 +6,7 @@ import { evaluar, indiceAhora } from './tiempo.js';
 import { puntuar } from './puntuacion.js';
 import { avisosParaZona } from './avisos.js';
 import { esDeNoche } from './astro.js';
+import { olaEnPuesto } from './estimaciones.js';
 
 const TORMENTA = new Set([95, 96, 99]);
 export const nivel = (t) => (t == null ? 'x' : t >= 8.5 ? 5 : t >= 7 ? 4 : t >= 5.5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0);
@@ -51,6 +52,9 @@ export function resumenZona(z, serie, k = indiceAhora(serie), tecnica = estado.t
     if (f.mar.puntos >= 75) favor.push('Mar y viento a favor de la técnica');
     else if (f.mar.puntos <= 45 && p.semaforo !== 'rojo') contra.push('Mar o viento poco adecuados para la técnica');
   }
+  const op = olaEnPuesto(z, h);
+  if (op && h.ola >= 0.6 && op.factor <= 0.45) favor.push('La ola llega por detrás: costa protegida (estimación)');
+  else if (op && h.ola >= 1 && op.factor >= 0.9) contra.push('La ola entra de frente');
   if (ev.exp === 'tierra') favor.push('Viento de tierra: costa abrigada');
   else if (ev.exp === 'mar' && h.viento >= 10) contra.push('El viento entra de cara');
   if (f.luz) {
