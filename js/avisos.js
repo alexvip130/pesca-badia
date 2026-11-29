@@ -21,7 +21,7 @@ let error = null;
 export async function cargarAvisos() {
   if (!API) return;
   try {
-    const r = await fetch(`${API}/avisos`, { cache: 'no-store' });
+    const r = await fetch(`${API}/avisos`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !Array.isArray(j.avisos)) throw new Error(j.error || `Error ${r.status}`);
     datos = { actualizado: j.actualizado, avisos: j.avisos, recibido: j.antiguo ? Date.parse(j.actualizado) || Date.now() : Date.now() };

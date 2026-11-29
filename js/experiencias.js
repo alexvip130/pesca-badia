@@ -19,7 +19,7 @@ export function todasExperiencias() {
 export async function cargarRemotas() {
   if (!API) return [];
   try {
-    const r = await fetch(`${API}/experiencias`, { cache: 'no-store' });
+    const r = await fetch(`${API}/experiencias`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
     if (!r.ok) throw new Error(String(r.status));
     const { experiencias = [] } = await r.json();
     estado.experienciasRemotas = experiencias;
