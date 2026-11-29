@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin cobertura con lo último que se haya visto.
-const VERSION = 'pescabadia-v25';
+const VERSION = 'pescabadia-v26';
 const NUCLEO = [
   './',
   './index.html',
@@ -39,7 +39,8 @@ self.addEventListener('install', (e) => {
     caches
       .open(VERSION)
       .then(async (c) => {
-        await Promise.allSettled(NUCLEO.map((u) => c.add(u)));
+        // cache: 'reload' evita guardar copias viejas que el navegador tenga en su caché HTTP.
+        await Promise.allSettled(NUCLEO.map((u) => c.add(new Request(u, { cache: 'reload' }))));
         // Fotos de especies copiadas en la app: se guardan todas para usar la guía sin cobertura.
         try {
           const r = await fetch('./data/especies.json', { cache: 'no-cache' });
