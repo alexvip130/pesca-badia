@@ -6,6 +6,8 @@ import * as mapa from './mapa.js';
 import { renderHoy, renderZona, renderAqui, renderNormas, renderDiario, evaluacionesActuales } from './vistas.js';
 import { renderGuia } from './guia.js';
 import { cargarRemotas } from './experiencias.js';
+import { cargarAvisos, htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
+import { activarSalida } from './compartir.js';
 
 const VISTAS = ['mapa', 'hoy', 'guia', 'normas', 'diario'];
 let mapaListo = false;
@@ -118,6 +120,7 @@ function abrirFicha(html) {
   $('#sheet-body').innerHTML = html;
   s.hidden = false;
   $('#sheet-body').scrollTop = 0;
+  activarSalida($('#sheet-body'));
   $$('#sheet-body [data-zona]').forEach((b) => b.addEventListener('click', () => abrirZona(b.dataset.zona)));
   $$('#sheet-body [data-tec-ficha]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -224,8 +227,21 @@ async function actualizarTiempo(forzar = false, { silencioso = false } = {}) {
   }
 }
 
+// Avisos de AEMET: se cargan al abrir y cada 15 minutos mientras la app está a la vista.
+let ultimaCargaAvisos = 0;
+async function actualizarAvisos() {
+  ultimaCargaAvisos = Date.now();
+  const z = estado.zonaActiva && !$('#sheet').hidden ? zonaPorId(estado.zonaActiva) : null;
+  const antes = [htmlAvisosHoy(), z ? htmlAvisosZona(z) : ''];
+  await cargarAvisos();
+  // Solo se vuelve a pintar si los avisos han cambiado, para no cerrar formularios abiertos.
+  if (vistaDesdeHash() === 'hoy' && htmlAvisosHoy() !== antes[0]) pintar('hoy');
+  if (z && !$('#sheet').hidden && estado.zonaActiva === z.id && htmlAvisosZona(z) !== antes[1]) abrirFicha(renderZona(z, {}));
+}
+
 // Mientras la app está a la vista, renueva la previsión cada 15 minutos.
 function refrescoAutomatico() {
+  if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - ultimaCargaAvisos > 15 * 60e3) actualizarAvisos();
   if (document.visibilityState === 'visible' && navigator.onLine && estado.tiempo && !estado.cargandoTiempo && Date.now() - estado.tiempo.ts > 15 * 60e3) {
     actualizarTiempo(true, { silencioso: true });
   }
@@ -240,6 +256,7 @@ function estadoRed() {
 window.addEventListener('online', () => {
   estadoRed();
   actualizarTiempo();
+  actualizarAvisos();
 });
 window.addEventListener('offline', estadoRed);
 estadoRed();
@@ -254,6 +271,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   mostrar(vistaDesdeHash());
   actualizarTiempo();
   cargarRemotas();
+  actualizarAvisos();
   if (!estado.zonas.length) console.info('Pesca Badia: sin zonas cargadas todavía.');
 })();
 

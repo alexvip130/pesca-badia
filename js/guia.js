@@ -1,5 +1,5 @@
 // Guía: especies, modalidades, montajes y nudos, y primeros pasos.
-import { estado, tallaDe } from './estado.js';
+import { estado, tallaDe, vedaActivaDe } from './estado.js';
 import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano, tarjetaExperiencia } from './ui.js';
 import { todasExperiencias, cargarRemotas, formularioHTML, activarFormulario, moderacionHTML, activarModeracion, envioDisponible } from './experiencias.js';
 
@@ -64,18 +64,20 @@ function tarjetaEspecie(e, abierta, mes) {
   const meses = Array.isArray(e.meses) ? e.meses : [];
   const vc = e.valor_culinario;
   const curiosidades = Array.isArray(e.curiosidades) ? e.curiosidades : [];
+  const veda = vedaActivaDe(e);
   return `<details class="card sp-card" id="esp-${esc(e.id)}" ${abierta ? 'open' : ''}>
     <summary class="stack" style="gap:6px;cursor:pointer;list-style:none">
       ${e.imagen ? `<img class="sp-img" src="${esc(e.imagen.local || e.imagen.thumb)}" alt="${esc(e.nombre)}" loading="lazy" decoding="async">` : ''}
       <div class="entry">
         <span class="stack" style="gap:0"><span class="sp-name">${esc(e.nombre)}</span>
         <span class="muted small">${esc(e.nombre_ca || '')}${e.nombre_ca && e.cientifico ? ' · ' : ''}<em>${esc(e.cientifico || '')}</em></span></span>
-        <span class="stack" style="gap:0;align-items:flex-end">${t && t.talla_cm != null ? `<span class="talla">${num(t.talla_cm)} cm</span><span class="muted small">talla mín.</span>` : ''}${t && t.reserva_cm ? `<span class="muted small">${num(t.reserva_cm)} cm en reserva</span>` : ''}</span>
+        <span class="stack" style="gap:0;align-items:flex-end">${t && t.talla_cm != null ? `<span class="talla">${num(t.talla_cm)} cm</span><span class="muted small">talla mín.</span>` : ''}${t && t.reserva_cm ? `<span class="muted small">${num(t.reserva_cm)} cm en reserva</span>` : ''}${veda ? '<span class="pill s-rojo">En veda</span>' : ''}</span>
       </div>
       <div class="months" aria-label="Meses de más actividad">${MESES.map((m, i) => `<span class="${meses.includes(i + 1) ? 'on' : ''} ${i + 1 === mes ? 'hoy' : ''}">${m[0].toUpperCase()}</span>`).join('')}</div>
       <div class="row">${(e.tecnicas || []).slice(0, 4).map((x) => `<span class="chip tec">${esc(TECNICAS[x] || x)}</span>`).join('')}${culinario(vc)}</div>
     </summary>
     <div class="stack" style="gap:10px;margin-top:6px">
+      ${veda ? `<div class="callout c-bad"><strong>En veda hoy</strong><span>${esc(veda.texto || '')}</span><span class="small">${badge(veda.etiqueta)} ${enlace(veda.url, veda.norma || 'Norma')}</span></div>` : ''}
       ${e.reconocer ? `<p><strong>Cómo reconocerla.</strong> ${esc(e.reconocer)}</p>` : ''}
       ${e.habitat ? `<p><strong>Dónde vive.</strong> ${esc(e.habitat)}</p>` : ''}
       ${e.senuelos_cebos ? `<p><strong>Señuelos y cebos.</strong> ${esc(e.senuelos_cebos)}</p>` : ''}

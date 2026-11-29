@@ -1,28 +1,34 @@
 {
- "actualizado": "2026-11-27",
+ "actualizado": "2026-11-29",
  "aviso": "Resumen de la pesca recreativa desde costa en Mallorca (aguas interiores de Baleares). Cada punto enlaza a su norma; si hay diferencias, manda la norma oficial.",
  "secciones": [
   {
    "id": "pescarec",
-   "titulo": "Novedad 2026: declarar lubina y llampuga en PescaREC",
+   "titulo": "Novedad 2026: declarar lubina, llampuga y lenguado en PescaREC",
    "puntos": [
     {
-     "texto": "Desde el 20/03/2026, las capturas de lubina y de llampuga hechas desde costa se declaran en la app PescaREC del Ministerio en las 24 horas siguientes al fin de la jornada, tanto si te las quedas como si las sueltas.",
+     "texto": "Desde el 20/03/2026, las capturas de lubina, llampuga y lenguado hechas desde costa se declaran en la app PescaREC del Ministerio en las 24 horas siguientes al fin de la jornada, tanto si te las quedas como si las sueltas. Lo mismo vale para el resto de especies de su lista (atún rojo, besugo, merluza, pez espada…).",
      "etiqueta": "oficial",
-     "norma": "RD 214/2026 (RD 347/2011, art. 3 bis)",
+     "norma": "RD 214/2026 (RD 347/2011, art. 3 bis y anexo II); Cuaderno de pesca recreativa 2026 (27/07/2026), p. 16",
      "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-6401"
     },
     {
-     "texto": "Desde costa no hace falta autorización previa: solo la declaración. Si sales por la mañana y por la tarde, son dos declaraciones.",
+     "texto": "Si sales por la mañana y por la tarde, son dos declaraciones.",
      "etiqueta": "oficial",
      "norma": "Instrucciones de PescaREC v1.08",
      "url": "https://www.mapa.gob.es/ca/pesca/temas/pesca-maritima-de-recreo/pesca-rec"
     },
     {
-     "texto": "La guía del Govern también pide declarar bonito, bacoreta y otros túnidos. Para estas especies en aguas interiores, la obligación no está clara en el decreto.",
+     "texto": "Autorización desde costa, pendiente de confirmar: según las instrucciones de PescaREC (v1.08), desde costa no hace falta autorización previa, solo la declaración; según la guía del Govern, para capturar o tener a bordo estas especies hace falta una autorización específica que solo se obtiene en PescaREC. Pendiente de confirmar con la Dirección General de Pesca.",
+     "etiqueta": "sin",
+     "norma": "Instrucciones de PescaREC v1.08; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 16",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "La guía del Govern también pide declarar bonito, bacoreta o listado, melvas, palometa negra, rabil y paparda. Para estas especies en aguas interiores, la obligación no está clara en el decreto.",
      "etiqueta": "divulgativo",
-     "norma": "Llibret de pesca recreativa 2026, p. 17",
-     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 17",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     }
    ]
   },
@@ -59,6 +65,12 @@
      "etiqueta": "oficial",
      "norma": "Ley 6/2013, régimen de infracciones",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
+    },
+    {
+     "texto": "Las licencias de pesca recreativa de otras comunidades autónomas valen en Baleares, cumpliendo las normas de aquí.",
+     "etiqueta": "divulgativo",
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 6",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     }
    ]
   },
@@ -73,9 +85,9 @@
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
     },
     {
-     "texto": "Por especie, fuera de las reservas marinas: lubina 1, dorada 2, dentón 2, mero 1, gitano 1. Dentro de las reservas, varias especies tienen cupo de 1 (ver «Dentro de las reservas marinas»).",
+     "texto": "Por especie, fuera de las reservas marinas: lubina 1, dorada 2, dentón 2, meros (todas las especies de Epinephelus) 1 y gitano 1. Dentro de las reservas, varias especies tienen cupo de 1 (ver «Dentro de las reservas marinas»).",
      "etiqueta": "oficial",
-     "norma": "Resolución DG Pesca de 5/02/2025 (BOIB 18)",
+     "norma": "Resolución DG Pesca de 5/02/2025 (BOIB 18); Cuaderno de pesca recreativa 2026 (27/07/2026), p. 12",
      "url": "https://intranet.caib.es/eboibfront/pdf/es/2025/18/1182410"
     },
     {
@@ -88,7 +100,7 @@
      "texto": "Raor: 50 por pescador. Llampuga: 5 por pescador.",
      "etiqueta": "divulgativo",
      "norma": "Llibret de pesca recreativa 2026, pp. 12 y 15",
-     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+     "url": "https://www.caib.es/webgoib/w/llibret-pesca-recreativa"
     }
    ]
   },
@@ -97,16 +109,16 @@
    "titulo": "Marcar la captura",
    "puntos": [
     {
-     "texto": "Nada más sacarlos, hay que cortar el lóbulo inferior de la cola de serviola, dentón, cabracho, mero, corvallo, gallo de San Pedro y verrugato. El corte no debe impedir medir la talla.",
+     "texto": "Nada más sacarlos, hay que cortar el lóbulo inferior de la cola de serviola, dentón, cabracho, meros (todas las especies de Epinephelus), corvallo, gallo de San Pedro y verrugato. El corte no debe impedir medir la talla.",
      "etiqueta": "oficial",
-     "norma": "Decreto 34/2014, art. 12 y anexo 4",
+     "norma": "Decreto 34/2014, art. 12 y anexo 4; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 13",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
     },
     {
      "texto": "Se mide la longitud total: de la punta de la boca al extremo de la cola. Lo que no llegue a la talla se devuelve al mar.",
      "etiqueta": "divulgativo",
      "norma": "Llibret de pesca recreativa 2026, pp. 9 y 12",
-     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+     "url": "https://www.caib.es/webgoib/w/llibret-pesca-recreativa"
     }
    ]
   },
@@ -115,9 +127,9 @@
    "titulo": "Cañas, anzuelos y cebos",
    "puntos": [
     {
-     "texto": "Máximo 2 cañas o líneas por persona, con 6 anzuelos en total entre las dos, y un solo señuelo por caña. Se permiten la caña (con o sin carrete), el volantín, la fisga y el salabre.",
+     "texto": "Máximo 2 cañas o líneas por persona, con 6 anzuelos en total entre las dos, y un solo señuelo por caña. Se permiten la caña (con o sin carrete), el spinning, el volantín, la fisga y el salabre.",
      "etiqueta": "oficial",
-     "norma": "Decreto 34/2014, art. 8.2",
+     "norma": "Decreto 34/2014, art. 8.2; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 20",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
     },
     {
@@ -127,16 +139,34 @@
      "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103"
     },
     {
-     "texto": "El engodo (cebar el agua) está permitido. Usar luces para atraer a los peces está prohibido; la linterna o el frontal para ver no se regulan expresamente.",
+     "texto": "El engodo (cebar el agua) está permitido. Usar luces para atraer a los peces está prohibido.",
      "etiqueta": "oficial",
      "norma": "Ley 6/2013, art. 72.d",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
     },
     {
-     "texto": "Prohibido recoger gusanos, gambas, cangrejos, lapas o mejillones para usarlos de cebo. El cebo comprado en tienda no tiene problema.",
+     "texto": "Tampoco se puede usar luz para atraer calamares, sepias o pulpos.",
+     "etiqueta": "divulgativo",
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 26",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "Linterna o frontal, pendiente de confirmar: la guía del Govern prohíbe usar la luz para atraer (pp. 20 y 26), pero en sus preguntas frecuentes, al hablar del calamar, dice «Está prohibido utilizar luces». Pendiente de confirmar con la Dirección General de Pesca; mientras tanto, no ilumines el agua.",
+     "etiqueta": "sin",
+     "norma": "Ley 6/2013, art. 72.d; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 20, 26 y 61",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "Prohibido coger gusanos, titas, caracoles, lapas, mejillones, almejas y otros bivalvos, corales y crustáceos (cangrejos salvo el azul, gambas, langostas, centollos, cigarras), ni para comer ni para cebo. El cebo comprado en tienda no tiene problema.",
      "etiqueta": "oficial",
-     "norma": "Ley 6/2013, arts. 66 y 75.3",
+     "norma": "Ley 6/2013, arts. 66 y 75.3; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 9",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/l/2013/11/07/6/dof/spa/pdf"
+    },
+    {
+     "texto": "Con una licencia aparte de aparejos tradicionales (2 años, con tasa) se pueden usar desde costa, en las zonas autorizadas, 2 morenells, 1 esparavel y 3 lienzas. El puu se puede recoger hasta 5 kg al día con bou, cuerda y estaca.",
+     "etiqueta": "divulgativo",
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 21 y 25",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     },
     {
      "texto": "El jigging no figura entre los aparejos permitidos desde tierra; si un jig de lance cuenta como spinning es dudoso. El gancho o bichero tampoco figura en la lista: su uso desde costa es dudoso.",
@@ -187,16 +217,22 @@
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
     },
     {
-     "texto": "De noche se puede pescar desde costa, calamar incluido.",
+     "texto": "De noche se puede pescar desde costa, también calamar, sepia y pulpo (nunca buceando). El resto del marisqueo (erizos, cangrejo azul, puu…) solo de día. En la reserva de Llevant, solo de sol a sol.",
      "etiqueta": "oficial",
-     "norma": "Decreto 34/2014, art. 13.h; Decreto 31/2021, art. 17.a",
+     "norma": "Decreto 34/2014, art. 13.h; Decreto 31/2021, art. 17.a; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 23, 26 y 45",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
     },
     {
-     "texto": "A más de 250 m de cualquier arte de pesca profesional señalizado.",
+     "texto": "A más de 250 m de cualquier arte de pesca profesional señalizado; según la guía del Govern, también de los agregadores para la llampuga.",
      "etiqueta": "oficial",
-     "norma": "Decreto 34/2014, art. 13.a",
+     "norma": "Decreto 34/2014, art. 13.a; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 18",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
+    },
+    {
+     "texto": "Tampoco se puede pescar desde tierra en: todo el litoral del Parque Natural de Mondragó; la isla de sa Dragonera y los islotes de su reserva; los islotes de la reserva de Ponent (el Toro, les Malgrats y el Sec); las zonas de exclusión del Paraje Natural de la Serra de Tramuntana, y el interior de s'Oberta (Parque Natural de s'Albufera).",
+     "etiqueta": "divulgativo",
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 18",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     },
     {
      "texto": "En las ordenanzas revisadas de Palma, Calvià y Llucmajor no hay normas propias de pesca: rigen las del Govern. No se descartan bandos de temporada.",
@@ -211,9 +247,9 @@
    "titulo": "Dentro de las reservas marinas",
    "puntos": [
     {
-     "texto": "Desde tierra solo se permiten caña (con o sin carrete), spinning, potera (1 por persona), volantín (hasta 6 anzuelos de más de 7 mm), fisga y salabre.",
+     "texto": "Desde tierra solo se permiten caña (con o sin carrete), spinning, potera para cefalópodos (1 por persona, con un solo señuelo), volantín (hasta 6 anzuelos de 7 mm de ancho como mínimo), fisga, salabre, los aparejos del puu y, con su autorización, los tradicionales. Cada reserva tiene además sus propias reglas.",
      "etiqueta": "oficial",
-     "norma": "Decreto 41/2015, art. 5.1.a",
+     "norma": "Decreto 41/2015, art. 5.1.a; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 32",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
     },
     {
@@ -229,22 +265,22 @@
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
     },
     {
-     "texto": "Tallas mayores que fuera: lubina 43, dorada 35, sargo breado 30, mero 50, gitano 53, morena y congrio 95, verrugato 35, merlo 25, chopa 20, rascacio 19 y vaca serrana 14 cm (todas en la tabla de tallas).",
+     "texto": "Tallas mayores que fuera: lubina 43, dorada 35, sargo breado 30, mero 50, gitano, falso abadejo y cherne de ley 53, morena y congrio 95, verrugato 35, bodión verde 27, merlo 25, chopa 20, rascacio 19, pinto o tordo 18 y vaca serrana 14 cm (todas en la tabla de tallas).",
      "etiqueta": "oficial",
-     "norma": "Decreto 41/2015, anexo 3",
+     "norma": "Decreto 41/2015, anexo 3; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 35",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
     },
     {
-     "texto": "Prohibido capturar, entre otras: corvina, pastinaca, musolas, tembladera, caballitos y agujas de mar, centolla y pulpo de arena.",
+     "texto": "Prohibido capturar, entre otras: corvina, musolas, alitán, tintorera, pastinaca espinosa, águila marina, tembladera, caballitos, agujas de mar y alfileres, centollo, pulpo patudo (Octopus macropus) y peonza plana.",
      "etiqueta": "oficial",
-     "norma": "Decreto 41/2015, anexo 1",
+     "norma": "Decreto 41/2015, anexo 1; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 37",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2015/05/22/41/dof/spa/pdf"
     },
     {
-     "texto": "Badia de Palma: desde tierra solo martes, viernes, sábados, domingos y festivos (la potera, todos los días), con 1 caña por pescador. En Cap Enderrocat está prohibida toda pesca.",
+     "texto": "Badia de Palma: desde tierra solo martes, viernes, sábados, domingos y festivos (la potera, todos los días), con 1 caña por pescador y la fisga solo de día. En Cap Enderrocat está prohibida toda pesca.",
      "etiqueta": "oficial",
-     "norma": "Orden de 1/09/2006 (BOIB 128)",
-     "url": "http://www.caib.es/eboibfront/pdf/VisPdf?action=VisHistoric&p_any=2006"
+     "norma": "Orden de 1/09/2006 (BOIB 128); Cuaderno de pesca recreativa 2026 (27/07/2026), p. 38",
+     "url": "https://www.caib.es/eboibfront/pdf/VisPdf?action=VisHistoric&p_any=2006"
     }
    ]
   },
@@ -265,10 +301,10 @@
      "url": "https://www.boe.es/boe/dias/2018/06/29/pdfs/BOE-A-2018-8990.pdf"
     },
     {
-     "texto": "Llevant, parte autonómica (aguas interiores): 1 línea por pescador con hasta 6 anzuelos. Si el spinning está permitido en esta parte no está claro.",
+     "texto": "Llevant, parte autonómica (aguas interiores): 1 línea por pescador con hasta 6 anzuelos. Según la guía del Govern, no se permiten el spinning ni la fisga, y la potera solo de sol a sol.",
      "etiqueta": "divulgativo",
-     "norma": "Decreto 71/2016; web de reservas marinas del Govern",
-     "url": "https://www.caib.es/sites/reservesmarines/ca/"
+     "norma": "Decreto 71/2016; web de reservas marinas del Govern; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 45",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     },
     {
      "texto": "Reserva integral del cabo de Ferrutx a la penya des Llamp: prohibida toda pesca, también desde tierra.",
@@ -277,10 +313,22 @@
      "url": "https://www.boe.es/boe/dias/2018/06/29/pdfs/BOE-A-2018-8990.pdf"
     },
     {
-     "texto": "Migjorn de Mallorca: desde tierra se puede todos los días con los aparejos de las reservas, salvo en el área de protección especial de cala Figuereta a punta des Baus, donde está prohibida toda pesca.",
+     "texto": "Migjorn de Mallorca: desde tierra se puede todos los días con los aparejos de las reservas, salvo en el área de protección especial de cala Figuereta a punta des Baus, donde está prohibida toda pesca. Tampoco se puede en la zona de veda de pesca recreativa, que está en el mar.",
      "etiqueta": "oficial",
-     "norma": "Orden de 29/04/2005 (BOIB 73); Decreto 41/2015",
+     "norma": "Orden de 29/04/2005 (BOIB 73); Decreto 41/2015; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 42",
      "url": "https://www.caib.es/sites/reservesmarines/ca/"
+    },
+    {
+     "texto": "Ponent (el Toro, les Malgrats y el Sec): desde tierra, con los aparejos de las reservas (caña o volantín: hasta 2 líneas y 6 anzuelos de 7 mm o más; potera, 1 línea). Prohibido en el Toro, el Sec, los islotes y la costa entre cala de s'Art y el morro d'en Feliu. En les Malgrats, solo con 1 caña y del 1 de enero al 30 de abril.",
+     "etiqueta": "divulgativo",
+     "norma": "Decreto 26/2025; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 43-44",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "Freu de sa Dragonera: desde la costa de Mallorca (Sant Elm) se puede pescar; desde la isla de sa Dragonera y sus islotes, no.",
+     "etiqueta": "divulgativo",
+     "norma": "Decreto 62/2016; Orden APA/1024/2020; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 47",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     },
     {
      "texto": "Parque Nacional de Cabrera: la pesca recreativa no está autorizada (solo la profesional artesanal).",
@@ -301,10 +349,16 @@
    "titulo": "Especies que no se pueden pescar",
    "puntos": [
     {
-     "texto": "Si sale alguna de estas, se devuelve al mar: caballitos de mar, pez obispo, pastinaca, angelotes, peces guitarra, tiburones protegidos (marrajo, peregrino, martillo, zorro…) y varias rayas. La lista cambia; consúltala en la guía oficial.",
+     "texto": "Si sale alguna de estas, se devuelve al mar, viva o muerta: caballitos de mar, pez obispo, pastinaca, raya marrón, gavilán lusitánico, angelotes, peces guitarra, cazón, cerdo marino, tiburones protegidos (blanco, marrajo, cailón, peregrino, martillo, zorro…), manta y varias rayas (mariposa, bramante, noriega, falsa vela). La lista cambia; consúltala en la guía oficial.",
      "etiqueta": "divulgativo",
-     "norma": "Llibret de pesca recreativa 2026, pp. 13-14",
-     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 13-14 y 28",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "Prohibidos en todas las aguas de Baleares: el pulpo moteado o patudo (Octopus macropus) y el puercoespín marino o erizo de púas largas (Centrostephanus longispinus).",
+     "etiqueta": "divulgativo",
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 26",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     },
     {
      "texto": "El mero y el corvallo no están prohibidos fuera de las reservas, pero tienen talla, marcaje y, el mero, cupo de 1.",
@@ -313,10 +367,10 @@
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
     },
     {
-     "texto": "Atún rojo: no se puede retener sin autorización de PescaREC.",
+     "texto": "Atún rojo: no se puede pescar con muerte. Suéltalo vivo (también los juveniles de 30-50 cm que abundan en octubre) y declara la captura en PescaREC.",
      "etiqueta": "divulgativo",
-     "norma": "Llibret de pesca recreativa 2026, pp. 16-17",
-     "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa"
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 16-17",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     }
    ]
   },
@@ -331,10 +385,28 @@
      "url": ""
     },
     {
-     "texto": "Tallas de oblada, anjova, espetón, palometa, serrano, corvina, calamar y sepia: no hay talla balear ni estatal localizada. Queda por comprobar la talla europea.",
+     "texto": "Tallas de oblada, anjova, espetón, serrano, corvina, calamar y sepia: no hay talla balear ni estatal localizada. La guía del Govern da 16 cm para «la palometa» sin decir de qué especie se trata; la app la aplica por prudencia a la palometa blanca (Trachinotus ovatus). Pendiente de confirmar con la Dirección General de Pesca.",
      "etiqueta": "sin",
-     "norma": "",
-     "url": ""
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "PescaREC desde costa: según las instrucciones de PescaREC basta con declarar; según la guía del Govern, también hace falta una autorización de PescaREC. Pendiente de confirmar con la Dirección General de Pesca.",
+     "etiqueta": "sin",
+     "norma": "Instrucciones de PescaREC v1.08; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 16",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "Veda del verderol (serviola joven): la guía del Govern solo da la talla de 35 cm y no habla de veda, pero en su lista de normas sigue citando la orden de veda del verderol del año 2000. Pendiente de confirmar con la Dirección General de Pesca.",
+     "etiqueta": "sin",
+     "norma": "Orden 17/2025; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 15 y 58",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
+    },
+    {
+     "texto": "Nombres en catalán: la guía del Govern llama «tord massot» al merlo (Labrus merula) y «grívia» al bodión verde (Labrus viridis); la app llama «grívia» al merlo. Pendiente de confirmar con la Dirección General de Pesca o una fuente local.",
+     "etiqueta": "sin",
+     "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 36",
+     "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783"
     },
     {
      "texto": "Para dudas concretas: Dirección General de Pesca, 971 17 61 00.",
@@ -351,10 +423,10 @@
    "nombre_ca": "orada",
    "cientifico": "Sparus aurata",
    "talla_cm": 20,
-   "norma": "D34/2014, anexo 3",
+   "norma": "D34/2014, anexo 3; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 36",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
    "etiqueta": "oficial",
-   "nota": "Cupo 2. En reservas marinas, 35 cm.",
+   "nota": "Cupo 2 (1 en reservas). En reservas marinas, 35 cm.",
    "reserva_cm": 35
   },
   {
@@ -437,10 +509,10 @@
    "nombre_ca": "déntol",
    "cientifico": "Dentex dentex",
    "talla_cm": 35,
-   "norma": "D34/2014, anexo 3",
+   "norma": "D34/2014, anexo 3; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 36",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
    "etiqueta": "oficial",
-   "nota": "Cupo 2. Marcaje obligatorio."
+   "nota": "Cupo 2 (1 en reservas). Marcaje obligatorio."
   },
   {
    "especie": "Pargo",
@@ -459,7 +531,7 @@
    "norma": "Orden 17/2025",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
    "etiqueta": "oficial",
-   "nota": "Todo el año, sin veda. Marcaje obligatorio."
+   "nota": "Talla 35 cm todo el año. Marcaje obligatorio. Sobre una posible veda del verderol, ver «Lo que no está claro»."
   },
   {
    "especie": "Lisas",
@@ -475,10 +547,10 @@
    "nombre_ca": "cap-roig",
    "cientifico": "Scorpaena scrofa",
    "talla_cm": 30,
-   "norma": "Orden 17/2025",
+   "norma": "Orden 17/2025; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 12 y 36",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
    "etiqueta": "oficial",
-   "nota": "Marcaje obligatorio."
+   "nota": "Marcaje obligatorio. Sin cupo propio fuera de las reservas; dentro, 1 al día."
   },
   {
    "especie": "Mero",
@@ -591,10 +663,10 @@
    "cientifico": "Octopus vulgaris",
    "talla_cm": null,
    "texto": "1 kg",
-   "norma": "Tabla de tallas DG Pesca 2025; D31/2021",
+   "norma": "Tabla de tallas DG Pesca 2025; D31/2021; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 24-25",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
    "etiqueta": "oficial",
-   "nota": "Cupo 3. Veda de 60 días en fondos de menos de 50 m."
+   "nota": "Cupo 3. Veda en Mallorca en junio y julio en fondos de menos de 50 m. Solo con potera, fisga o salabre."
   },
   {
    "especie": "Oblada",
@@ -630,7 +702,8 @@
    "texto": "Sin talla localizada",
    "norma": "",
    "url": "",
-   "etiqueta": "sin"
+   "etiqueta": "sin",
+   "nota": "La guía del Govern da 16 cm para «la palometa» sin decir la especie; pendiente de confirmar con la Dirección General de Pesca."
   },
   {
    "especie": "Raor",
@@ -638,7 +711,7 @@
    "talla_cm": null,
    "texto": "Sin talla",
    "norma": "Llibret 2026",
-   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "url": "https://www.caib.es/webgoib/w/llibret-pesca-recreativa",
    "etiqueta": "divulgativo",
    "nota": "Cupo 50. Se pesca en general del 1 de septiembre al 31 de marzo."
   },
@@ -657,10 +730,10 @@
    "cientifico": "Coryphaena hippurus",
    "talla_cm": null,
    "texto": "Sin talla",
-   "norma": "Llibret 2026; RD 214/2026",
-   "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-6401",
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 12, 15 y 16; RD 214/2026",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
    "etiqueta": "divulgativo",
-   "nota": "5 por día. Se declara en PescaREC."
+   "nota": "5 por día. Solo del 15 de agosto al 31 de diciembre. Se declara en PescaREC aunque la sueltes."
   },
   {
    "especie": "Falso abadejo",
@@ -668,9 +741,10 @@
    "cientifico": "Epinephelus costae",
    "talla_cm": 45,
    "reserva_cm": 53,
-   "norma": "Tabla de tallas DG Pesca 2025",
+   "norma": "Tabla de tallas DG Pesca 2025; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 12-13",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
-   "etiqueta": "oficial"
+   "etiqueta": "oficial",
+   "nota": "Es un mero (Epinephelus spp.): cupo de meros 1 al día y marcaje obligatorio."
   },
   {
    "especie": "Cherne de ley",
@@ -678,18 +752,20 @@
    "cientifico": "Epinephelus aeneus",
    "talla_cm": 45,
    "reserva_cm": 53,
-   "norma": "Tabla de tallas DG Pesca 2025",
+   "norma": "Tabla de tallas DG Pesca 2025; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 12-13",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
-   "etiqueta": "oficial"
+   "etiqueta": "oficial",
+   "nota": "Es un mero (Epinephelus spp.): cupo de meros 1 al día y marcaje obligatorio."
   },
   {
    "especie": "Mero dentón",
    "nombre_ca": "xerna",
    "cientifico": "Epinephelus caninus",
    "talla_cm": 45,
-   "norma": "Tabla de tallas DG Pesca 2025",
+   "norma": "Tabla de tallas DG Pesca 2025; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 12-13",
    "url": "https://www.caib.es/seucaib/ca/arxiuServlet?id=6383953",
-   "etiqueta": "oficial"
+   "etiqueta": "oficial",
+   "nota": "Es un mero (Epinephelus spp.): cupo de meros 1 al día y marcaje obligatorio."
   },
   {
    "especie": "Cherna",
@@ -800,21 +876,21 @@
    "especie": "Atún rojo",
    "cientifico": "Thunnus thynnus",
    "talla_cm": null,
-   "texto": "No se puede retener",
-   "norma": "Llibret 2026, pp. 16-17",
-   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "texto": "Se suelta vivo",
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 11, 16 y 17",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
    "etiqueta": "divulgativo",
-   "nota": "Solo con autorización de PescaREC."
+   "nota": "No se permite pescarlo con muerte: suéltalo vivo, también los juveniles de 30-50 cm que abundan en octubre. Declara la captura en PescaREC aunque lo sueltes. Talla mínima de referencia: 115 cm o 30 kg."
   },
   {
    "especie": "Rayas",
    "cientifico": "",
    "talla_cm": null,
    "texto": "Varias protegidas",
-   "norma": "Llibret 2026, pp. 13-14",
-   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 13-14",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
    "etiqueta": "divulgativo",
-   "nota": "Pastinaca, raya mariposa, raya bramante y otras están protegidas: ante la duda, devuélvela."
+   "nota": "Pastinaca, raya marrón, raya mariposa, raya bramante y otras están protegidas: ante la duda, devuélvela."
   },
   {
    "especie": "Cangrejo azul",
@@ -825,6 +901,129 @@
    "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103",
    "etiqueta": "oficial",
    "nota": "Especie invasora; se puede mariscar."
+  },
+  {
+   "especie": "Lenguado",
+   "nombre_ca": "llenguado",
+   "cientifico": "Solea solea",
+   "talla_cm": 20,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "Se declara en PescaREC aunque lo sueltes."
+  },
+  {
+   "especie": "Palometa blanca",
+   "nombre_ca": "palometa",
+   "cientifico": "Trachinotus ovatus",
+   "talla_cm": 16,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "sin",
+   "nota": "La guía da 16 cm para «la palometa» sin nombre científico; especie sin confirmar, talla aplicada por prudencia."
+  },
+  {
+   "especie": "Sepia",
+   "nombre_ca": "sípia",
+   "cientifico": "Sepia officinalis",
+   "talla_cm": null,
+   "texto": "Sin talla",
+   "norma": "D31/2021, art. 16.2",
+   "url": "https://www.caib.es/eboibfront/pdf/es/2021/71/1090103",
+   "etiqueta": "oficial",
+   "nota": "10 en total entre calamares y sepias."
+  },
+  {
+   "especie": "Pinto o tordo",
+   "nombre_ca": "tord",
+   "cientifico": "Symphodus tinca",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 18,
+   "norma": "D41/2015, anexo 3; Cuaderno de pesca recreativa 2026 (27/07/2026), p. 35",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo"
+  },
+  {
+   "especie": "Bodión verde",
+   "cientifico": "Labrus viridis",
+   "talla_cm": null,
+   "texto": "Sin talla fuera de reservas",
+   "reserva_cm": 27,
+   "norma": "D41/2015, anexos 2 y 3; Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 35-36",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "En reservas, cupo 1."
+  },
+  {
+   "especie": "Erizo común",
+   "cientifico": "Paracentrotus lividus",
+   "talla_cm": 5,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 25",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "Diámetro sin púas. Solo del 1/11 al 31/3, a menos de 10 m y de día; 30 al día entre erizos y ortigas de mar."
+  },
+  {
+   "especie": "Erizo violáceo",
+   "cientifico": "Sphaerechinus granularis",
+   "talla_cm": 6,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 25",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "Diámetro sin púas. Solo del 1/11 al 31/3, a menos de 10 m y de día; 30 al día entre erizos y ortigas de mar."
+  },
+  {
+   "especie": "Besugo",
+   "cientifico": "Pagellus bogaraveo",
+   "talla_cm": 33,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 10 y 16",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "Está en la lista de PescaREC (ver la sección PescaREC)."
+  },
+  {
+   "especie": "Merluza",
+   "cientifico": "Merluccius merluccius",
+   "talla_cm": 20,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), pp. 10 y 16",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "Está en la lista de PescaREC (ver la sección PescaREC)."
+  },
+  {
+   "especie": "Rapes",
+   "cientifico": "Lophius spp.",
+   "talla_cm": 30,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo"
+  },
+  {
+   "especie": "Capellán",
+   "cientifico": "Trisopterus minutus",
+   "talla_cm": 11,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo"
+  },
+  {
+   "especie": "Gallos",
+   "cientifico": "",
+   "talla_cm": 15,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "La guía no da el nombre científico."
+  },
+  {
+   "especie": "Bacaladilla",
+   "cientifico": "",
+   "talla_cm": 15,
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 10",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
+   "etiqueta": "divulgativo",
+   "nota": "La guía no da el nombre científico."
   }
  ],
  "vedas": [
@@ -834,7 +1033,7 @@
    "hasta": "08-31",
    "texto": "En general solo se puede pescar del 1 de septiembre al 31 de marzo.",
    "norma": "Llibret 2026 (órdenes de veda del raor)",
-   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "url": "https://www.caib.es/webgoib/w/llibret-pesca-recreativa",
    "etiqueta": "divulgativo"
   },
   {
@@ -843,7 +1042,7 @@
    "hasta": "08-14",
    "texto": "Según la guía del Govern, solo se puede pescar del 15 de agosto al 31 de diciembre. Norma de origen sin localizar.",
    "norma": "Llibret 2026, pp. 12 y 15",
-   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "url": "https://www.caib.es/webgoib/w/llibret-pesca-recreativa",
    "etiqueta": "divulgativo"
   },
   {
@@ -859,9 +1058,9 @@
    "especie": "Erizo de mar",
    "desde": "04-01",
    "hasta": "10-31",
-   "texto": "Solo se puede coger del 1 de noviembre al 31 de marzo, a menos de 10 m de profundidad y 30 por día.",
-   "norma": "Llibret 2026, p. 25",
-   "url": "http://www.caib.es/webgoib/w/llibret-pesca-recreativa",
+   "texto": "Solo del 1 de noviembre al 31 de marzo, a menos de 10 m de profundidad y de día. Cupo: 30 al día entre erizos y ortigas de mar. Tallas mínimas (diámetro sin púas): erizo común 5 cm y erizo violáceo 6 cm.",
+   "norma": "Cuaderno de pesca recreativa 2026 (27/07/2026), p. 25 (Orden de 13/06/2012)",
+   "url": "https://www.caib.es/webgoib/documents/81190/1416499/Cuaderno_pesca_recreativa_27_07_2026.pdf/7c06e51e-3ecb-3f71-06e0-d338aea1626f?t=1785137391783",
    "etiqueta": "divulgativo"
   }
  ],

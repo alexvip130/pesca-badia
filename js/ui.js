@@ -47,6 +47,16 @@ export function mesDiaMadrid(d = new Date()) {
   return { mes: Number(p.find((x) => x.type === 'month').value), dia: Number(p.find((x) => x.type === 'day').value) };
 }
 
+/** ¿Cae la fecha (en Mallorca) entre dos días "MM-DD"? Admite rangos que cruzan el año. */
+export function enTemporada(desde, hasta, d = new Date()) {
+  if (!desde || !hasta) return false;
+  const { mes, dia } = mesDiaMadrid(d);
+  const md = mes * 100 + dia;
+  const a = Number(desde.replace('-', ''));
+  const b = Number(hasta.replace('-', ''));
+  return a <= b ? md >= a && md <= b : md >= a || md <= b;
+}
+
 /** Mes actual (1-12) en Mallorca. */
 export function mesActual(d = new Date()) {
   return Number(d.toLocaleDateString('en-GB', { month: 'numeric', timeZone: 'Europe/Madrid' }));

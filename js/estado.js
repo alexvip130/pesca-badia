@@ -1,5 +1,5 @@
 // Estado compartido de la app y carga de datos.
-import { plano } from './ui.js';
+import { plano, enTemporada } from './ui.js';
 
 export const estado = {
   zonas: [],
@@ -62,6 +62,16 @@ export function tallaDe(especie) {
     tallas.find((t) => plano(t.especie) === nom) ||
     null
   );
+}
+
+/** Vedas de normativa.json activas en una fecha (por defecto, hoy en Mallorca). */
+export function vedasActivas(d = new Date()) {
+  return (estado.normativa?.vedas || []).filter((v) => enTemporada(v.desde, v.hasta, d));
+}
+
+/** Veda activa de una especie de la guía, si la hay. */
+export function vedaActivaDe(e, d = new Date()) {
+  return vedasActivas(d).find((v) => especiePorNombre(v.especie)?.id === e.id || plano(v.especie) === plano(e.nombre)) || null;
 }
 
 export function especiePorNombre(nombre) {

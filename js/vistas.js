@@ -1,8 +1,10 @@
 // Vistas: Hoy, ficha de zona, comprobación GPS, Normas y Diario.
-import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable } from './estado.js';
+import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable, vedasActivas } from './estado.js';
 import { tarjetaExperiencia } from './ui.js';
 import { todasExperiencias, envioDisponible } from './experiencias.js';
-import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora } from './ui.js';
+import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
+import { formularioSalida, activarSalida } from './compartir.js';
+import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
 import * as diario from './diario.js';
@@ -64,7 +66,9 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
         <h2>${esc(fecha.charAt(0).toUpperCase() + fecha.slice(1))}</h2>
       </div>
       <button class="btn" type="button" data-accion="recargar">${estado.cargandoTiempo ? 'Cargando…' : 'Actualizar'}</button>
-    </div>`;
+    </div>
+    ${htmlAvisosHoy()}
+    ${(() => { const vs = vedasActivas(); return vs.length ? `<div class="callout c-info"><strong>Vedas activas hoy</strong><span>${vs.map((x) => esc(x.especie)).join(' · ')}</span><a class="small" href="#normas">Ver normas y fechas</a></div>` : ''; })()}`;
 
   if (!s0) {
     if (estado.cargandoTiempo) html += `<div class="vacio">Cargando la previsión de viento y mar…</div>`;
@@ -114,6 +118,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   }
 
   html += seccionCerca();
+  html += formularioSalida();
 
   // Sol y luna
   const so = sol(ahora);
@@ -197,6 +202,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
 
   html += `<p class="disclaimer">Datos meteorológicos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Son modelos, no medidas de una boya: pueden fallar, sobre todo con tormentas de verano. La marea aquí es pequeña (10 a 30 cm) y la app no la usa. Los semáforos y el orden de zonas son criterios propios de la app.</p></div>`;
   el.innerHTML = html;
+  activarSalida(el);
 
   el.querySelector('[data-accion="recargar"]')?.addEventListener('click', alRecargar);
   const repintar = (ancla) => {
@@ -426,6 +432,7 @@ export function renderZona(z, { alApuntar }) {
     ${z.sin_datos_pesca && z.aviso !== 'prohibido' ? `<div class="callout c-info"><strong>Todavía sin datos de pesca</strong><span>No hemos encontrado información fiable de pesca en este sitio. Te mostramos el mar, el viento y una nota general por técnica, pero la app no lo recomienda.${envioDisponible() ? ' Si pescas aquí, cuéntalo y ayudarás a completarlo.' : ''}</span></div>` : ''}
     ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
     ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
+    ${htmlAvisosZona(z)}
     ${ahoraHtml}
     ${proximosDias(z)}
     <dl class="facts">
@@ -445,6 +452,7 @@ export function renderZona(z, { alApuntar }) {
       <button class="btn" type="button" data-apuntar="${esc(z.id)}">Apuntar captura aquí</button>
       ${envioDisponible() ? `<button class="btn" type="button" data-compartir="${esc(z.id)}">Contar mi experiencia</button>` : ''}
     </div>
+    ${formularioSalida(z.id)}
     ${fuentes || z.fuente_usuario ? `<section class="sources"><h4>Fuentes</h4>${z.fuente_usuario ? `<span>${esc(z.fuente_usuario)}</span>` : ''}${fuentes}</section>` : ''}
     <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`;
 }
@@ -539,14 +547,6 @@ export function renderAqui(res, { lat, lon, precision }) {
 }
 
 // ---------- NORMAS ----------
-function enTemporada(desde, hasta, d = new Date()) {
-  if (!desde || !hasta) return false;
-  const { mes, dia } = mesDiaMadrid(d);
-  const md = mes * 100 + dia;
-  const a = Number(desde.replace('-', ''));
-  const b = Number(hasta.replace('-', ''));
-  return a <= b ? md >= a && md <= b : md >= a || md <= b;
-}
 export function renderNormas(el) {
   const N = estado.normativa;
   let html = `<div class="wrap"><div class="stack" style="gap:4px"><span class="eyebrow">Pesca recreativa desde costa · Illes Balears</span><h2>Normas</h2></div>`;

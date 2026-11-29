@@ -264,6 +264,7 @@ button.chip[aria-pressed="true"] { background: var(--sea); color: var(--surface)
 .callout.c-warn { background: var(--warn-soft); color: var(--ink); border-color: var(--warn); }
 .callout.c-ok { background: var(--ok-soft); color: var(--ink); border-color: var(--ok); }
 .callout.c-info { background: var(--sea-soft); color: var(--ink); border-color: var(--sea); }
+.callout.c-naranja { background: color-mix(in srgb, #e8590c 16%, var(--surface)); color: var(--ink); border-color: #e8590c; }
 .callout strong { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: .01em; }
 
 .btn {
