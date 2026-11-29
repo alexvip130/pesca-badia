@@ -9,6 +9,7 @@ import { cargarRemotas } from './experiencias.js';
 import { cargarAvisos, htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { activarSalida } from './compartir.js';
 import { alternarFavorito } from './favoritos.js';
+import { empezarJornada, terminarJornada, duracion } from './jornada.js';
 
 const VISTAS = ['mapa', 'hoy', 'guia', 'normas', 'diario'];
 let mapaListo = false;
@@ -122,6 +123,18 @@ function abrirFicha(html) {
   s.hidden = false;
   $('#sheet-body').scrollTop = 0;
   activarSalida($('#sheet-body'));
+  $$('#sheet-body [data-ftab]').forEach((b) =>
+    b.addEventListener('click', () => {
+      estado.fichaTab = b.dataset.ftab;
+      $$('#sheet-body [data-ftab]').forEach((x) => {
+        const sel = x === b;
+        x.setAttribute('aria-selected', String(sel));
+        x.setAttribute('aria-pressed', String(sel));
+        const p = document.getElementById(x.getAttribute('aria-controls'));
+        if (p) p.hidden = !sel;
+      });
+    })
+  );
   $$('#sheet-body [data-fav]').forEach((b) =>
     b.addEventListener('click', () => {
       const fav = alternarFavorito(b.dataset.fav);
@@ -135,6 +148,7 @@ function abrirFicha(html) {
   $$('#sheet-body [data-tec-ficha]').forEach((b) =>
     b.addEventListener('click', () => {
       estado.tecnica = b.dataset.tecFicha;
+      estado.fichaTab = 'dias';
       const z = zonaPorId(estado.zonaActiva);
       if (z) {
         abrirFicha(renderZona(z, {}));
@@ -171,6 +185,7 @@ function abrirZona(id) {
   const z = zonaPorId(id);
   if (!z) return;
   if (vistaDesdeHash() !== 'mapa') ir('mapa');
+  if (estado.zonaActiva !== id) estado.fichaTab = 'ahora';
   estado.zonaActiva = id;
   setTimeout(() => {
     if (!mapaListo) iniciarMapa();
@@ -184,6 +199,39 @@ function abrirEspecie(id) {
   estado.guiaTab = 'especies';
   ir('guia');
 }
+
+// ---------- Jornada ("Pescar aquí") y enlaces a la guía, en Hoy y en la ficha ----------
+function repintarTodo() {
+  pintar(vistaDesdeHash());
+  const z = estado.zonaActiva && !$('#sheet').hidden ? zonaPorId(estado.zonaActiva) : null;
+  if (z) abrirFicha(renderZona(z, {}));
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-jornada-empezar], [data-jornada-apuntar], [data-jornada-fin], [data-ir-montajes]');
+  if (!b) return;
+  if (b.hasAttribute('data-jornada-empezar')) {
+    const { anterior } = empezarJornada(b.dataset.jornadaEmpezar);
+    toast(anterior ? `Jornada en ${anterior.zonaNombre} terminada. Empieza la nueva: ¡buena pesca!` : 'Jornada empezada. ¡Buena pesca! Si vas solo, comparte tu salida.');
+    repintarTodo();
+    const salida = document.querySelector('#sheet-body details.salida');
+    if (salida) {
+      salida.open = true;
+      salida.scrollIntoView({ block: 'center' });
+    }
+  } else if (b.hasAttribute('data-jornada-apuntar')) {
+    zonaDiario = b.dataset.jornadaApuntar;
+    if (!$('#sheet').hidden) cerrarFicha();
+    ir('diario');
+  } else if (b.hasAttribute('data-jornada-fin')) {
+    const r = terminarJornada();
+    if (r) toast(`Jornada terminada: ${duracion(r.fin - r.inicio)} en ${r.zonaNombre}, ${r.capturas} ${r.capturas === 1 ? 'captura' : 'capturas'} apuntadas.`, 5000);
+    repintarTodo();
+  } else if (b.hasAttribute('data-ir-montajes')) {
+    estado.guiaTab = 'montajes';
+    if (!$('#sheet').hidden) cerrarFicha();
+    ir('guia');
+  }
+});
 
 // ---------- ¿Puedo pescar aquí? ----------
 $('#btn-aqui').addEventListener('click', () => {

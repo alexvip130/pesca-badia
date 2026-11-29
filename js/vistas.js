@@ -4,7 +4,8 @@ import { tarjetaExperiencia } from './ui.js';
 import { todasExperiencias, envioDisponible } from './experiencias.js';
 import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { formularioSalida, activarSalida } from './compartir.js';
-import { htmlResumen } from './resumen.js';
+import { htmlResumen, htmlPlan } from './resumen.js';
+import { htmlJornada, jornadaActiva } from './jornada.js';
 import { olaEnPuesto, estadoAgua } from './estimaciones.js';
 import { favoritos, esFavorito } from './favoritos.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
@@ -70,6 +71,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
       </div>
       <button class="btn" type="button" data-accion="recargar">${estado.cargandoTiempo ? 'Cargando…' : 'Actualizar'}</button>
     </div>
+    ${htmlJornada()}
     ${htmlAvisosHoy()}
     ${(() => { const vs = vedasActivas(); return vs.length ? `<div class="callout c-info"><strong>Vedas activas hoy</strong><span>${vs.map((x) => esc(x.especie)).join(' · ')}</span><a class="small" href="#normas">Ver normas y fechas</a></div>` : ''; })()}`;
 
@@ -448,6 +450,12 @@ export function renderZona(z, { alApuntar }) {
     .join('');
   const fuentes = (z.fuentes || []).map((f) => `<span>${enlace(f.url)}${f.resumen ? ` — ${esc(f.resumen)}` : ''}</span>`).join('');
   const como = `https://www.google.com/maps/dir/?api=1&destination=${z.lat},${z.lon}`;
+  const activa = ['ahora', 'dias', 'zona'].includes(estado.fichaTab) ? estado.fichaTab : 'ahora';
+  const PESTANAS_FICHA = [['ahora', 'Ahora'], ['dias', 'Próximos días'], ['zona', 'La zona']];
+  const panel = (id, html) => `<div class="ficha-panel stack" id="fp-${id}" role="tabpanel" aria-labelledby="ft-${id}" ${activa === id ? '' : 'hidden'}>${html}</div>`;
+  const j = jornadaActiva();
+  const pescandoAqui = Boolean(j && j.zona === z.id);
+  const experiencias = todasExperiencias().filter((x) => x.zona === z.id);
   return `
     <div class="stack" style="gap:6px;padding-right:40px">
       <span class="eyebrow">${esc(TIPOS_ZONA[z.tipo] || z.tipo || 'Zona')} · ${esc(z.municipio || '')}</span>
@@ -460,29 +468,30 @@ export function renderZona(z, { alApuntar }) {
     ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
     ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
     ${htmlAvisosZona(z)}
-    ${htmlResumen(z, s)}
-    ${ahoraHtml}
-    ${proximosDias(z)}
-    <dl class="facts">
+    ${z.peligros ? `<div class="callout c-warn"><strong>Peligros</strong><span>${esc(z.peligros)}</span></div>` : ''}
+    ${htmlJornada({ enZona: z.id })}
+    <div class="seg seg-scroll ficha-tabs" role="tablist" aria-label="Apartados de la zona">${PESTANAS_FICHA.map(([id, t]) => `<button type="button" role="tab" id="ft-${id}" data-ftab="${id}" aria-controls="fp-${id}" aria-selected="${activa === id}" aria-pressed="${activa === id}">${t}</button>`).join('')}</div>
+    ${panel('ahora', `${htmlResumen(z, s)}${htmlPlan(z, s)}${ahoraHtml}${especies ? `<section class="stack"><h4>Especies citadas y tallas mínimas</h4><ul class="list">${especies}</ul>${z.en_reserva ? `<p class="small muted">Zona de reserva marina: se muestran sus tallas, que son mayores, y varias especies tienen cupo de 1 al día.</p>` : ''}</section>` : ''}`)}
+    ${panel('dias', proximosDias(z) || '<div class="vacio">Hace falta la previsión para ver los próximos días.</div>')}
+    ${panel('zona', `<dl class="facts">
       ${z.fondo ? `<dt>Fondo</dt><dd>${esc(z.fondo)}</dd>` : ''}
       ${z.profundidad ? `<dt>Profundidad</dt><dd>${esc(z.profundidad)}</dd>` : ''}
       ${r ? `<dt>Orientación</dt><dd>Mira al ${esc(r.nombre)} (${esc(r.abrev)}). Le entra mar con vientos de ese lado; con viento de tierra queda más abrigada. <span class="muted small">${z.mira_fuente === 'medida' ? 'Calculada con el relieve del fondo (EMODnet).' : ''}</span> ${badge('inferencia')}</dd>` : ''}
       ${medidasZona(z)}
       ${z.condiciones ? `<dt>Mejor con</dt><dd>${esc(z.condiciones)}</dd>` : ''}
       ${z.acceso ? `<dt>Acceso</dt><dd>${esc(z.acceso)}</dd>` : ''}
-      ${z.peligros ? `<dt>Peligros</dt><dd>${esc(z.peligros)}</dd>` : ''}
     </dl>
-    ${especies ? `<section class="stack"><h4>Especies citadas</h4><ul class="list">${especies}</ul>${z.en_reserva ? `<p class="small muted">Zona de reserva marina: se muestran sus tallas, que son mayores, y varias especies tienen cupo de 1 al día.</p>` : ''}</section>` : ''}
-    ${(() => { const ex = todasExperiencias().filter((x) => x.zona === z.id); return ex.length ? `<section class="stack"><h4>Experiencias de pescadores locales</h4>${ex.map((x) => tarjetaExperiencia(x)).join('')}</section>` : ''; })()}
+    ${experiencias.length ? `<section class="stack"><h4>Experiencias de pescadores locales</h4>${experiencias.map((x) => tarjetaExperiencia(x)).join('')}</section>` : ''}
     ${z.notas ? `<p class="muted small">${esc(z.notas)}</p>` : ''}
+    ${fuentes || z.fuente_usuario ? `<section class="sources"><h4>Fuentes</h4>${z.fuente_usuario ? `<span>${esc(z.fuente_usuario)}</span>` : ''}${fuentes}</section>` : ''}
+    <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`)}
     <div class="row">
       <a class="btn primary" href="${esc(como)}" target="_blank" rel="noopener">Cómo llegar</a>
+      ${z.aviso === 'prohibido' || pescandoAqui || restriccionAhora(z)?.nivel === 'rojo' ? '' : `<button class="btn" type="button" data-jornada-empezar="${esc(z.id)}">Pescar aquí</button>`}
       <button class="btn" type="button" data-apuntar="${esc(z.id)}">Apuntar captura aquí</button>
       ${envioDisponible() ? `<button class="btn" type="button" data-compartir="${esc(z.id)}">Contar mi experiencia</button>` : ''}
     </div>
-    ${formularioSalida(z.id)}
-    ${fuentes || z.fuente_usuario ? `<section class="sources"><h4>Fuentes</h4>${z.fuente_usuario ? `<span>${esc(z.fuente_usuario)}</span>` : ''}${fuentes}</section>` : ''}
-    <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`;
+    ${formularioSalida(z.id)}`;
 }
 
 function medidasZona(z) {
