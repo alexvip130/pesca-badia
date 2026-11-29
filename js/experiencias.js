@@ -1,5 +1,5 @@
 // Experiencias de pescadores locales: las curadas (en la app) y las enviadas por usuarios y aprobadas.
-import { IA_URL } from './config.js';
+import { IA_URL, ESPEJO_URL, MENSAJE_BLOQUEO } from './config.js';
 import { estado } from './estado.js';
 import { leer, guardar, esc, tarjetaExperiencia, TECNICAS, toast } from './ui.js';
 
@@ -18,10 +18,22 @@ export function todasExperiencias() {
 
 export async function cargarRemotas() {
   if (!API) return [];
-  try {
-    const r = await fetch(`${API}/experiencias`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
+  const limite = () => (AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined);
+  const pedir = async (url) => {
+    const r = await fetch(url, { cache: 'no-store', signal: limite() });
     if (!r.ok) throw new Error(String(r.status));
-    const { experiencias = [] } = await r.json();
+    const j = await r.json();
+    if (!Array.isArray(j.experiencias)) throw new Error('formato');
+    return j.experiencias;
+  };
+  try {
+    // Primero el servidor; si no responde (por ejemplo, por los bloqueos de LaLiga), la copia de GitHub.
+    let experiencias;
+    try {
+      experiencias = await pedir(`${API}/experiencias`);
+    } catch {
+      experiencias = await pedir(`${ESPEJO_URL}experiencias.json`);
+    }
     estado.experienciasRemotas = experiencias;
     guardar(CLAVE_CACHE, experiencias);
   } catch {
@@ -42,7 +54,7 @@ async function llamar(ruta, { metodo = 'GET', cuerpo, clave } = {}) {
       body: cuerpo ? JSON.stringify(cuerpo) : undefined,
     });
   } catch {
-    throw new Error('No hay conexión con el servidor. Prueba de nuevo en un momento.');
+    throw new Error(MENSAJE_BLOQUEO);
   }
   let datos = null;
   try {

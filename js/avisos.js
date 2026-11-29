@@ -1,6 +1,6 @@
 // Avisos oficiales de AEMET (Meteoalerta, Illes Balears), leídos a través del servidor de la app.
 // AEMET no deja leer sus avisos directamente desde el navegador, así que el servidor los convierte a JSON.
-import { IA_URL } from './config.js';
+import { IA_URL, ESPEJO_URL } from './config.js';
 import { estado } from './estado.js';
 import { leer, guardar, esc } from './ui.js';
 
@@ -18,17 +18,35 @@ const FMT_COMPROBADO = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day:
 let datos = leer(CLAVE, null); // { actualizado, avisos, recibido }
 let error = null;
 
+const limite = (ms) => (AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+
+async function pedir(url) {
+  const r = await fetch(url, { cache: 'no-store', signal: limite(9000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !Array.isArray(j.avisos)) throw new Error(j.error || `Error ${r.status}`);
+  return j;
+}
+
 export async function cargarAvisos() {
   if (!API) return;
   try {
-    const r = await fetch(`${API}/avisos`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !Array.isArray(j.avisos)) throw new Error(j.error || `Error ${r.status}`);
+    const j = await pedir(`${API}/avisos`);
     datos = { actualizado: j.actualizado, avisos: j.avisos, recibido: j.antiguo ? Date.parse(j.actualizado) || Date.now() : Date.now() };
     error = null;
     guardar(CLAVE, datos);
   } catch (e) {
-    error = e.message || 'Sin conexión';
+    // Plan B: la copia de GitHub (se renueva cada 15 minutos). Su antigüedad real es la de su "actualizado".
+    try {
+      const j = await pedir(`${ESPEJO_URL}avisos.json`);
+      const recibido = Date.parse(j.actualizado) || 0;
+      if (!datos || recibido > (datos.recibido || 0)) {
+        datos = { actualizado: j.actualizado, avisos: j.avisos, recibido, copia: true };
+        guardar(CLAVE, datos);
+      }
+      error = null;
+    } catch {
+      error = e.message || 'Sin conexión';
+    }
   }
 }
 
@@ -112,7 +130,7 @@ function tarjeta(a) {
 
 const fresco = (st) => !st.error && !st.antiguo;
 const fuente = (st) =>
-  `<span class="muted small">Fuente: <a href="${WEB_AEMET}" target="_blank" rel="noopener">AEMET</a>${Number.isFinite(Date.parse(st.actualizado)) ? ` · comprobado el ${esc(FMT_COMPROBADO.format(Date.parse(st.actualizado)))}` : ''}${!fresco(st) && st.actualizado ? ' · no se ha podido actualizar, es el último dato guardado' : ''}</span>`;
+  `<span class="muted small">Fuente: <a href="${WEB_AEMET}" target="_blank" rel="noopener">AEMET</a>${datos?.copia ? ' (copia de seguridad)' : ''}${Number.isFinite(Date.parse(st.actualizado)) ? ` · comprobado el ${esc(FMT_COMPROBADO.format(Date.parse(st.actualizado)))}` : ''}${!fresco(st) && st.actualizado ? ' · no se ha podido actualizar, es el último dato guardado' : ''}</span>`;
 
 /** Franja de avisos para la pantalla Hoy. */
 export function htmlAvisosHoy() {

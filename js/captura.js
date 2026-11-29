@@ -1,6 +1,6 @@
 // Foto de la captura: medir la talla con un objeto de referencia, estimar el peso y comparar con especies.
 import { esc, num } from './ui.js';
-import { IA_URL } from './config.js';
+import { IA_URL, MENSAJE_BLOQUEO } from './config.js';
 
 export const REFERENCIAS = {
   tarjeta: { nombre: 'Tarjeta bancaria (lado largo)', cm: 8.56 },
@@ -140,7 +140,12 @@ export function montarMedidor(contenedor, foto, { alMedir }) {
 /** Pide al servidor de identificación la especie de la foto. */
 export async function identificar(paraIA) {
   if (!IA_URL) throw new Error('Identificación automática no configurada.');
-  const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagen: paraIA }) });
+  let r;
+  try {
+    r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagen: paraIA }), signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined });
+  } catch {
+    throw new Error(MENSAJE_BLOQUEO);
+  }
   let datos = null;
   try {
     datos = await r.json();
