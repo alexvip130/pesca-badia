@@ -6,7 +6,8 @@ name: Copia de datos
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Minutos poco habituales: GitHub retrasa o salta tareas en los minutos redondos (:00, :15, :30, :45) por la carga.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
