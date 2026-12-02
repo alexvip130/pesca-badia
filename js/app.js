@@ -194,6 +194,8 @@ function abrirZona(id) {
     mapa.centrarEn(z.lat, z.lon, 14);
   }, 30);
 }
+// Desde «Elegir sitio» de la Guía se puede abrir la ficha de una especie.
+window.addEventListener('pescabadia:abrir-especie', (ev) => abrirEspecie(ev.detail));
 function abrirEspecie(id) {
   especiePendiente = id;
   estado.guiaTab = 'especies';

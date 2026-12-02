@@ -1,10 +1,12 @@
 // Guía: especies, modalidades, montajes y nudos, y primeros pasos.
 import { estado, tallaDe, vedaActivaDe } from './estado.js';
 import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano, tarjetaExperiencia } from './ui.js';
+import { pintarSitios } from './sitios.js';
 import { todasExperiencias, cargarRemotas, formularioHTML, activarFormulario, moderacionHTML, activarModeracion, envioDisponible } from './experiencias.js';
 
 const PESTANAS = [
   ['especies', 'Especies'],
+  ['sitios', 'Elegir sitio'],
   ['modalidades', 'Modalidades'],
   ['montajes', 'Montajes y nudos'],
   ['experiencias', 'Experiencias'],
@@ -25,6 +27,7 @@ export function renderGuia(el, { especieAbierta = null, alAbrirZona } = {}) {
     else if (estado.guiaTab === 'modalidades') pintarModalidades(cuerpo);
     else if (estado.guiaTab === 'montajes') cuerpo.innerHTML = MONTAJES_HTML;
     else if (estado.guiaTab === 'experiencias') pintarExperiencias(cuerpo, alAbrirZona);
+    else if (estado.guiaTab === 'sitios') pintarSitios(cuerpo, alAbrirZona);
     else pintarEmpezar(cuerpo, alAbrirZona);
   };
   el.querySelectorAll('[data-gtab]').forEach((b) =>
