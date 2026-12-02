@@ -2,10 +2,16 @@
 import { CENTRO } from './tiempo.js';
 
 const S = () => window.SunCalc;
+const FMT_DIA_MADRID = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
 
 export function sol(fecha = new Date(), lat = CENTRO.lat, lon = CENTRO.lon) {
   if (!S()) return null;
-  const t = S().getTimes(fecha, lat, lon);
+  // SunCalc da los tiempos del día solar más cercano: a las 00:00 devolvía los del día anterior.
+  // Con el mediodía de ese día siempre salen los del día correcto.
+  // El día se toma en hora de Mallorca, sea cual sea la zona horaria del aparato (11:00 UTC cae en su mediodía).
+  const [y, m, d] = FMT_DIA_MADRID.format(fecha).split('-').map(Number);
+  const mediodia = new Date(Date.UTC(y, m - 1, d, 11));
+  const t = S().getTimes(mediodia, lat, lon);
   return { alba: t.dawn, salida: t.sunrise, puesta: t.sunset, anochecer: t.dusk, mediodia: t.solarNoon };
 }
 
