@@ -18,7 +18,6 @@ export const estado = {
   zonaActiva: null,
   guiaTab: 'especies',
   zonaPuntos: '',
-  creencias: false,
   celdaSel: null,
 };
 

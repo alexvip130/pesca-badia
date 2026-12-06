@@ -1,14 +1,15 @@
-// Puntuación de 0 a 10 por hora y zona. Criterio propio de la app, transparente: no predice capturas,
-// resume si las condiciones medibles acompañan. Cada factor se muestra con su peso y su motivo.
-import { evaluar, indiceAhora, tendenciaPresion, rumbo, TEXTO_SEMAFORO } from './tiempo.js';
-import { sol, luna } from './astro.js';
+// Nota de 0 a 10 por hora y zona. Criterio propio de la app, transparente: no predice capturas.
+// Desde el 06/12/2026 sale SOLO de olas y viento (según la técnica y hacia dónde mira la costa),
+// entera y con palabra, para que se explique con los dos datos que se ven debajo.
+// Luz, lluvia y temporada siguen como datos sueltos (esHoraDorada, especiesEnTemporada), fuera del número.
+import { evaluar, encajaTecnica, indiceAhora, limitesOla, rumbo, TEXTO_EXPOSICION } from './tiempo.js';
+import { sol } from './astro.js';
 import { restriccionAhora, num } from './ui.js';
 import { estado } from './estado.js';
 
 export const HORAS_VISIBLES = Array.from({ length: 24 }, (_, h) => h); // las 24 horas, madrugada incluida
 const TORMENTA = new Set([95, 96, 99]);
-// Valor de la noche por técnica (según pescadores): el calamar entra de noche; el spinning rinde poco.
-const NOCHE = { eging: 90, fondo: 60, lrf: 55, surfcasting: 55, corcho: 45, rockfishing: 35, spinning: 10 };
+const TOPE = { rojo: 2, ambar: 6, tormenta: 1 };
 
 const FMT_HORA = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Madrid' });
 const FMT_MES = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'Europe/Madrid' });
@@ -22,85 +23,78 @@ function solDelDia(ms) {
   return cacheSol.get(clave);
 }
 
-function factorLuz(ms, tecnica) {
+/** buena (7-10), regular (4-6) o mala (0-3). */
+export function palabraNota(total) {
+  if (total == null || !Number.isFinite(total)) return null;
+  return total >= 7 ? 'buena' : total >= 4 ? 'regular' : 'mala';
+}
+
+/** Clase CSS de la nota: n-buena, n-regular, n-mala o nx (sin nota). */
+export function claseNota(total, bloqueado = false) {
+  const p = bloqueado ? null : palabraNota(total);
+  return p ? `n-${p}` : 'nx';
+}
+
+/** A 1,5 h o menos de la salida o la puesta del sol (las horas más citadas por los pescadores). */
+export function esHoraDorada(ms) {
   const s = solDelDia(ms);
-  if (!s) return { puntos: 60, texto: 'Sin datos de sol' };
+  if (!s) return false;
   const h = (x) => Math.abs(ms - x.getTime()) / 3.6e6;
-  const cerca = Math.min(h(s.salida), h(s.puesta));
-  if (cerca <= 1.5) return { puntos: 100, texto: 'Amanecer o atardecer: las horas más citadas por los pescadores' };
-  const deDia = ms > s.salida.getTime() && ms < s.puesta.getTime();
-  if (deDia) {
-    const hora = horaDe(ms);
-    return hora >= 12 && hora <= 16 ? { puntos: 15, texto: 'Pleno día, con el sol alto' } : { puntos: 30, texto: 'De día' };
-  }
-  const p = NOCHE[tecnica] ?? 50;
-  return { puntos: p, texto: tecnica === 'eging' ? 'De noche: buena hora para el calamar' : 'De noche' };
+  return Math.min(h(s.salida), h(s.puesta)) <= 1.5;
 }
 
-function factorTemporada(ms, tecnica) {
+/** Especies de la técnica con temporada conocida ese mes (nombres cortos, como mucho 4). */
+export function especiesEnTemporada(ms, tecnica) {
   const mes = Number(FMT_MES.format(ms));
-  const enTemporada = estado.especies.filter((e) => (e.tecnicas || []).includes(tecnica) && (e.meses || []).includes(mes));
-  if (enTemporada.length) return { puntos: 100, texto: `En temporada: ${enTemporada.slice(0, 4).map((e) => e.nombre.split(' /')[0]).join(', ')}` };
-  return { puntos: 0, texto: 'Sin especies de esta técnica con temporada conocida este mes (dato incompleto)' };
+  return (estado.especies || [])
+    .filter((e) => (e.tecnicas || []).includes(tecnica) && (e.meses || []).includes(mes))
+    .slice(0, 4)
+    .map((e) => e.nombre.split(' /')[0]);
 }
 
-function factorCreencias(serie, k, ms) {
-  const lu = luna(new Date(ms));
-  let pl = 50;
-  if (lu) {
-    const d = Math.min(lu.fase, Math.abs(lu.fase - 0.5), 1 - lu.fase);
-    if (d < 0.1) pl = 100;
-  }
-  const tp = tendenciaPresion(serie, k);
-  let pp = 60;
-  if (tp) pp = tp.d < -3 ? 30 : tp.d < -1 ? 100 : tp.d > 1 ? 50 : 60;
-  return {
-    puntos: Math.round((pl + pp) / 2),
-    texto: `${lu ? lu.nombre : 'Luna'}; presión ${tp ? tp.texto : 'sin dato'}. Creencia popular: los estudios no la respaldan`,
-  };
+function textoPrecaucion(zona, h) {
+  const racha = h.racha ?? h.viento;
+  if (racha != null && racha >= 22) return `Rachas ${num(racha)} kn · con precaución`;
+  if (h.ola != null && h.ola >= limitesOla(zona).ambar) return `Olas ${num(h.ola, 1)} m · con precaución`;
+  return `Viento de cara ${num(h.viento)} kn · con precaución`;
 }
 
 /**
- * Puntúa una zona a una hora. Devuelve { total (0-10), factores, bloqueo }.
- * `serie` es la serie horaria de la zona y `k` el índice de la hora.
+ * Puntúa una zona a una hora: { total (entero 0-10), palabra, factores [olas, viento], etiquetas,
+ * precaucion, bloqueo, aviso, semaforo }. `serie` es la serie horaria de la zona y `k` el índice de la hora.
  */
-export function puntuar(zona, serie, k, tecnica, { creencias = false } = {}) {
+export function puntuar(zona, serie, k, tecnica) {
   const h = serie[k];
-  const ms = h.t;
-  const r = restriccionAhora(zona, new Date(ms));
+  const r = restriccionAhora(zona, new Date(h.t));
   const bloqueo = r && r.nivel === 'rojo' ? r.texto : null;
   const ev = evaluar(zona, h, tecnica);
   const viento = rumbo(h.dir);
   const factores = [
+    { id: 'olas', nombre: 'Olas', puntos: ev.ptsOla, texto: h.ola != null ? `Olas ${num(h.ola, 1)} m` : 'Olas sin dato' },
     {
-      id: 'mar',
-      nombre: 'Mar y viento',
-      tipo: 'base',
-      puntos: ev.puntos,
-      texto: `${TEXTO_SEMAFORO[ev.semaforo]}: ${viento ? `${viento.nombre} ${num(h.viento)} kn` : 'viento sin dato'}${h.ola != null ? `, ola ${num(h.ola, 1)} m` : ''}${ev.tieneTecnica ? '' : ' · técnica poco habitual aquí'}`,
+      id: 'viento',
+      nombre: 'Viento',
+      puntos: ev.ptsViento,
+      texto:
+        h.viento != null
+          ? `${viento ? `${viento.nombre} ` : ''}${num(h.viento)} kn${h.racha != null ? ` (rachas ${num(h.racha)})` : ''}${ev.exp ? `, ${TEXTO_EXPOSICION[ev.exp]}` : ''}`
+          : 'Viento sin dato',
     },
-    { id: 'luz', nombre: 'Luz', tipo: 'mult', min: 0.45, ...factorLuz(ms, tecnica) },
-    {
-      id: 'lluvia',
-      nombre: 'Lluvia',
-      tipo: 'mult',
-      min: 0.6,
-      puntos: Math.max(0, 100 - (h.lluviaProb ?? 0)),
-      texto: TORMENTA.has(h.codigo) ? 'Tormenta prevista' : `Probabilidad de lluvia ${num(h.lluviaProb ?? 0)} %`,
-    },
-    { id: 'temporada', nombre: 'Temporada', tipo: 'mult', min: 0.9, ...factorTemporada(ms, tecnica) },
   ];
-  if (creencias) factores.push({ id: 'creencias', nombre: 'Luna y presión', tipo: 'mult', min: 0.9, ...factorCreencias(serie, k, ms) });
-  // Nota = mar y viento (base, 0-10) × cada multiplicador (de su mínimo a 1).
-  for (const f of factores) if (f.tipo === 'mult') f.mult = f.min + (1 - f.min) * (f.puntos / 100);
-  let total = (ev.puntos / 10) * factores.filter((f) => f.tipo === 'mult').reduce((a, f) => a * f.mult, 1);
+  const etiquetas = [];
+  if (!ev.tieneTecnica) etiquetas.push('Técnica poco habitual aquí');
+  if (tecnica === 'surfcasting' && zona.tipo !== 'playa') etiquetas.push('Surfcasting: aquí no hay playa');
+
+  let total = Math.round(ev.puntos / 10);
+  if (ev.semaforo === 'rojo') total = Math.min(total, TOPE.rojo);
+  if (ev.semaforo === 'ambar') total = Math.min(total, TOPE.ambar);
   let aviso = null;
   if (TORMENTA.has(h.codigo)) {
-    total = Math.min(total, 1);
+    total = Math.min(total, TOPE.tormenta);
     aviso = 'Tormenta: con una caña de carbono en la mano, mejor no salir.';
   }
-  if (ev.semaforo === 'rojo') total = Math.min(total, 2);
-  return { total: Math.round(total * 10) / 10, factores, bloqueo, aviso, semaforo: ev.semaforo };
+  const precaucion = ev.semaforo === 'ambar' ? textoPrecaucion(zona, h) : null;
+  return { total, palabra: palabraNota(total), factores, etiquetas, precaucion, bloqueo, aviso, semaforo: ev.semaforo };
 }
 
 /**
@@ -108,19 +102,20 @@ export function puntuar(zona, serie, k, tecnica, { creencias = false } = {}) {
  * Devuelve [{ fecha, etiqueta, celdas: [{ hora, ms, total, zona, pasada, detalle }] }].
  */
 let memo = { clave: null, valor: null };
-export function tablaPuntuaciones({ tecnica, zonaId = null, creencias = false }) {
+export function tablaPuntuaciones({ tecnica, zonaId = null }) {
   if (!estado.series || !estado.tiempo) return [];
-  const clave = `${estado.tiempo.ts}|${tecnica}|${zonaId}|${creencias}|${Math.floor(Date.now() / 3.6e6)}`;
+  const clave = `${estado.tiempo.ts}|${tecnica}|${zonaId}|${Math.floor(Date.now() / 3.6e6)}`;
   if (memo.clave === clave) return memo.valor;
-  memo = { clave, valor: calcularTabla({ tecnica, zonaId, creencias }) };
+  memo = { clave, valor: calcularTabla({ tecnica, zonaId }) };
   return memo.valor;
 }
 
-function calcularTabla({ tecnica, zonaId, creencias }) {
+function calcularTabla({ tecnica, zonaId }) {
   const puntos = estado.tiempo.puntos;
   const indices = estado.zonas
-    // Sin zona elegida, la "mejor zona" nunca es un punto junto a un puerto (dentro se prohíbe pescar).
-    .filter((z) => z.aviso !== 'prohibido' && (zonaId ? z.id === zonaId : z.aviso !== 'puerto' && !z.sin_datos_pesca))
+    // Sin zona elegida, la "mejor zona" nunca es un punto junto a un puerto (dentro se prohíbe pescar)
+    // ni una zona donde la técnica no encaja.
+    .filter((z) => z.aviso !== 'prohibido' && (zonaId ? z.id === zonaId : z.aviso !== 'puerto' && !z.sin_datos_pesca && encajaTecnica(z, tecnica)))
     .map((z) => ({ z, i: puntos.findIndex((p) => p.id === z.id) }))
     .filter((x) => x.i >= 0);
   const base = estado.series[0];
@@ -138,7 +133,7 @@ function calcularTabla({ tecnica, zonaId, creencias }) {
       for (const { z, i } of indices) {
         const serie = estado.series[i];
         const kz = serie[k] && serie[k].t === h.t ? k : indiceAhora(serie, h.t);
-        const p = puntuar(z, serie, kz, tecnica, { creencias });
+        const p = puntuar(z, serie, kz, tecnica);
         if (p.bloqueo && !zonaId) continue;
         if (!mejor || (p.bloqueo ? -1 : p.total) > (mejor.p.bloqueo ? -1 : mejor.p.total)) mejor = { z, p };
       }
@@ -155,18 +150,18 @@ function calcularTabla({ tecnica, zonaId, creencias }) {
     }));
 }
 
-/** Las mejores zonas a una hora concreta (para el detalle). */
-export function mejoresZonas(ms, tecnica, { creencias = false, limite = 4 } = {}) {
+/** Las mejores zonas a una hora concreta (para el detalle y las recomendaciones). */
+export function mejoresZonas(ms, tecnica, { limite = 4 } = {}) {
   if (!estado.series || !estado.tiempo) return [];
   const puntos = estado.tiempo.puntos;
   return estado.zonas
-    .filter((z) => z.aviso !== 'prohibido' && z.aviso !== 'puerto' && !z.sin_datos_pesca)
+    .filter((z) => z.aviso !== 'prohibido' && z.aviso !== 'puerto' && !z.sin_datos_pesca && encajaTecnica(z, tecnica))
     .map((z) => {
       const i = puntos.findIndex((p) => p.id === z.id);
       if (i < 0) return null;
       const serie = estado.series[i];
       const k = indiceAhora(serie, ms);
-      return { z, p: puntuar(z, serie, k, tecnica, { creencias }) };
+      return { z, p: puntuar(z, serie, k, tecnica) };
     })
     .filter((x) => x && !x.p.bloqueo)
     .sort((a, b) => b.p.total - a.p.total)

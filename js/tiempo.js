@@ -166,10 +166,12 @@ const ROCOSO = new Set(['roca', 'escollera', 'cabo']);
  * Evalúa una zona para una técnica a una hora concreta.
  * Semáforo: rojo / ámbar / verde según ola, rachas y exposición. Criterio propio de la app, no oficial.
  */
-export function evaluar(zona, h, tecnica, { esNoche = false } = {}) {
+// Desde el 06/12/2026 los puntos salen solo de olas y viento (con la orientación de la costa):
+// la técnica poco habitual, el surfcasting fuera de playa y la noche ya no restan ni suman.
+export const limitesOla = (zona) => (ROCOSO.has(zona.tipo) ? { rojo: 1.5, ambar: 0.8 } : { rojo: 2.0, ambar: 1.2 });
+export function evaluar(zona, h, tecnica) {
   const exp = exposicion(zona.mira, h.dir);
-  const rocoso = ROCOSO.has(zona.tipo);
-  const lim = rocoso ? { rojo: 1.5, ambar: 0.8 } : { rojo: 2.0, ambar: 1.2 };
+  const lim = limitesOla(zona);
   const ola = h.ola;
   const racha = h.racha ?? h.viento;
   let semaforo = 'verde';
@@ -178,21 +180,25 @@ export function evaluar(zona, h, tecnica, { esNoche = false } = {}) {
   if (ola == null && h.viento == null) semaforo = 'gris';
 
   const pref = PREFERENCIAS[tecnica] || PREFERENCIAS.spinning;
-  let puntos = 100 - penalizacion(ola, pref.ola) - penalizacion(h.viento, pref.viento);
-  const tieneTecnica = !zona.tecnicas?.length || zona.tecnicas.includes(tecnica);
-  if (!tieneTecnica) puntos -= 45;
-  if (tecnica === 'surfcasting' && zona.tipo !== 'playa') puntos -= 30;
+  let ptsOla = 100 - penalizacion(ola, pref.ola);
+  let ptsViento = 100 - penalizacion(h.viento, pref.viento);
   if (['lrf', 'corcho', 'eging', 'rockfishing'].includes(tecnica)) {
-    if (exp === 'tierra') puntos += 5;
-    if (exp === 'mar' && h.viento > 10) puntos -= 10;
+    if (exp === 'tierra') ptsViento += 5;
+    if (exp === 'mar' && h.viento > 10) ptsViento -= 10;
   }
-  if (tecnica === 'spinning' && exp === 'mar' && ola >= 0.3 && ola <= 1.0) puntos += 5;
-  if (tecnica === 'eging' && esNoche) puntos += 8;
+  if (tecnica === 'spinning' && exp === 'mar' && ola >= 0.3 && ola <= 1.0) ptsOla += 5;
+  let puntos = ptsOla + ptsViento - 100;
   if (semaforo === 'rojo') puntos -= 40;
   else if (semaforo === 'ambar') puntos -= 15;
-  puntos = Math.max(0, Math.min(100, Math.round(puntos)));
-  return { semaforo, puntos, exp, tieneTecnica };
+  const acotar = (v) => Math.max(0, Math.min(100, Math.round(v)));
+  puntos = acotar(puntos);
+  const tieneTecnica = !zona.tecnicas?.length || zona.tecnicas.includes(tecnica);
+  return { semaforo, puntos, exp, tieneTecnica, ptsOla: acotar(ptsOla), ptsViento: acotar(ptsViento) };
 }
+
+/** La zona encaja con la técnica (si no, la app no la propone como «mejor zona» para esa técnica). */
+export const encajaTecnica = (zona, tecnica) =>
+  (!zona.tecnicas?.length || zona.tecnicas.includes(tecnica)) && !(tecnica === 'surfcasting' && zona.tipo !== 'playa');
 
 /** Calidad de un dato para la técnica: 'bien', 'regular', 'mal' o null si no hay regla. */
 // `racha`: las rachas empeoran el viento como en el semáforo (22 kn ámbar, 30 kn rojo).

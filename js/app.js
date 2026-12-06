@@ -28,7 +28,6 @@ function aplicarTema(t) {
     b.setAttribute('aria-label', `Cambiar tema (ahora ${NOMBRE_TEMA[t]})`);
   }
 }
-estado.creencias = leer('pescabadia.creencias', false) === true;
 let tema = leer('pescabadia.tema', 'auto');
 if (!TEMAS.includes(tema)) tema = 'auto';
 aplicarTema(tema);
