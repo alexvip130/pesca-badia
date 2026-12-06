@@ -1,5 +1,6 @@
 // Arranque, navegación entre secciones, mapa y ficha deslizable.
 import { $, $$, esc, leer, guardar, toast } from './ui.js';
+import { NOMBRE_TEMA, COLOR_BARRA, temaInicial, siguienteTema } from './tema.js';
 import { estado, cargarDatos, zonaPorId } from './estado.js';
 import { cargarTiempo, construirSeries, indiceAhora } from './tiempo.js';
 import { estadoNotaZona } from './puntuacion.js';
@@ -18,22 +19,19 @@ let especiePendiente = null;
 let zonaDiario = null;
 
 // ---------- Tema ----------
-const TEMAS = ['auto', 'light', 'dark', 'noche'];
-const NOMBRE_TEMA = { auto: 'automático', light: 'claro', dark: 'oscuro', noche: 'noche (rojo)' };
 function aplicarTema(t) {
-  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.setAttribute('data-theme', t);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COLOR_BARRA[t]);
   const b = $('#btn-tema');
   if (b) {
     b.title = `Tema: ${NOMBRE_TEMA[t]}`;
     b.setAttribute('aria-label', `Cambiar tema (ahora ${NOMBRE_TEMA[t]})`);
   }
 }
-let tema = leer('pescabadia.tema', 'auto');
-if (!TEMAS.includes(tema)) tema = 'auto';
+let tema = temaInicial(leer('pescabadia.tema', null));
 aplicarTema(tema);
 $('#btn-tema')?.addEventListener('click', () => {
-  tema = TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length];
+  tema = siguienteTema(tema);
   aplicarTema(tema);
   guardar('pescabadia.tema', tema);
   toast(`Tema ${NOMBRE_TEMA[tema]}`);
