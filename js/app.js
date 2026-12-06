@@ -1,9 +1,10 @@
 // Arranque, navegación entre secciones, mapa y ficha deslizable.
 import { $, $$, esc, leer, guardar, toast } from './ui.js';
 import { estado, cargarDatos, zonaPorId } from './estado.js';
-import { cargarTiempo, construirSeries } from './tiempo.js';
+import { cargarTiempo, construirSeries, indiceAhora } from './tiempo.js';
+import { estadoNotaZona } from './puntuacion.js';
 import * as mapa from './mapa.js';
-import { renderHoy, renderZona, renderAqui, renderNormas, renderDiario, evaluacionesActuales } from './vistas.js';
+import { renderHoy, renderZona, renderAqui, renderNormas, renderDiario } from './vistas.js';
 import { renderGuia } from './guia.js';
 import { cargarRemotas } from './experiencias.js';
 import { cargarAvisos, htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
@@ -11,7 +12,7 @@ import { activarSalida } from './compartir.js';
 import { alternarFavorito } from './favoritos.js';
 import { empezarJornada, terminarJornada, duracion } from './jornada.js';
 
-const VISTAS = ['mapa', 'hoy', 'guia', 'normas', 'diario'];
+const VISTAS = ['hoy', 'mapa', 'guia', 'normas', 'diario'];
 let mapaListo = false;
 let especiePendiente = null;
 let zonaDiario = null;
@@ -41,7 +42,7 @@ $('#btn-tema')?.addEventListener('click', () => {
 // ---------- Navegación ----------
 function vistaDesdeHash() {
   const h = location.hash.replace('#', '');
-  return VISTAS.includes(h) ? h : 'mapa';
+  return VISTAS.includes(h) ? h : 'hoy';
 }
 function mostrar(vista) {
   for (const v of VISTAS) {
@@ -56,7 +57,7 @@ function pintar(vista) {
     if (!mapaListo) iniciarMapa();
     mapa.refrescarTamano();
   } else if (vista === 'hoy') {
-    renderHoy($('#v-hoy'), { alRecargar: () => actualizarTiempo(true), alAbrirZona: abrirZona, alAbrirEspecie: abrirEspecie, alRefrescar: () => actualizarTiempo(true, { silencioso: true }) });
+    renderHoy($('#v-hoy'), { alRecargar: () => actualizarTiempo(true), alAbrirZona: abrirZona, alAbrirEspecie: abrirEspecie, alRefrescar: () => actualizarTiempo(true, { silencioso: true }), alTecnica: repintarMarcadores });
   } else if (vista === 'guia') {
     renderGuia($('#v-guia'), { especieAbierta: especiePendiente, alAbrirZona: abrirZona });
     especiePendiente = null;
@@ -81,12 +82,20 @@ function ir(vista) {
 }
 
 // ---------- Mapa ----------
+// Color de cada marcador: la nota de ahora con la técnica elegida (los mismos colores que la portada).
 function estadoMarcadores() {
-  const ev = evaluacionesActuales();
   const out = {};
-  for (const [id, e] of Object.entries(ev)) out[id] = e.semaforo;
+  if (!estado.series || !estado.tiempo) return out;
+  estado.tiempo.puntos.forEach((pt, i) => {
+    const z = zonaPorId(pt.id);
+    const s = estado.series[i];
+    if (z && s && s.length) out[z.id] = estadoNotaZona(z, s, indiceAhora(s), estado.tecnica);
+  });
   return out;
 }
+const repintarMarcadores = () => {
+  if (mapaListo) mapa.pintarZonas(estado.zonas, estadoMarcadores(), abrirZona);
+};
 function iniciarMapa() {
   const m = mapa.iniciarMapa($('#mapa'), { reservas: estado.reservas, puertos: estado.normativa?.puertos || [], alElegirZona: (id) => (id ? abrirZona(id) : cerrarFicha()) });
   if (!m) return;
@@ -149,6 +158,7 @@ function abrirFicha(html) {
       estado.tecnica = b.dataset.tecFicha;
       estado.fichaTab = 'dias';
       const z = zonaPorId(estado.zonaActiva);
+      if (mapaListo) mapa.marcarActivo(estado.zonaActiva, estado.zonas, estadoMarcadores(), abrirZona);
       if (z) {
         abrirFicha(renderZona(z, {}));
         document.getElementById('prox-3d')?.scrollIntoView({ block: 'start' });

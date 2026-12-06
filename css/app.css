@@ -189,9 +189,10 @@ main { grid-area: main; position: relative; min-height: 0; overflow: hidden; }
   font: 700 12px/1 var(--font-display);
 }
 .mk svg { width: 16px; height: 16px; }
-.mk.s-verde { border-color: var(--ok); }
-.mk.s-ambar { border-color: var(--warn); }
-.mk.s-rojo { border-color: var(--bad); }
+.mk.s-buena { border-color: var(--ok); }
+.mk.s-regular { border-color: var(--warn); }
+.mk.s-mala { border-color: var(--bad); }
+.mk.s-bloqueada { border-color: var(--line); }
 .mk.prohibido { background: var(--bad); color: #fff; border-color: var(--bad); opacity: .85; }
 .mk.sin-datos { border-style: dashed; opacity: .78; }
 .mk { position: relative; }
@@ -436,3 +437,22 @@ table.heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--s
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Portada (06/12/2026): tus sitios y recomendadas, nada saturado. */
+.portada-bloque { gap: 8px; }
+.lista-portada { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tarjeta-portada { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); cursor: pointer; }
+.tarjeta-portada:active { transform: scale(.99); }
+.tarjeta-portada .nota { flex: 0 0 auto; width: 58px; height: 58px; padding: 0; border-radius: 50%; justify-content: center; font-size: 1.55rem; }
+.tp-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tp-nombre { font-weight: 700; font-size: 1rem; }
+.tp-sub { font-size: .78rem; color: var(--ink-2); }
+.tp-datos { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .86rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tp-aviso { font-size: .8rem; font-weight: 700; }
+.tp-aviso.mal { color: var(--bad); }
+.tp-aviso.ojo { color: var(--warn); }
+.tp-etiqueta { font-size: .78rem; color: var(--ink-2); }
+.ver-mas { align-self: flex-end; font-weight: 700; color: var(--sea); text-decoration: none; padding: 4px 2px; }
+.mas-detalle { border-top: 1px solid var(--line); padding-top: 10px; }
+.mas-detalle > summary { cursor: pointer; font-weight: 700; color: var(--sea); padding: 6px 0; list-style-position: inside; }
+.mas-detalle-cuerpo { margin-top: 10px; }

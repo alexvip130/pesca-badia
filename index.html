@@ -38,7 +38,7 @@
   </header>
 
   <main id="main">
-    <section class="view view-mapa" id="v-mapa" data-view="mapa" aria-label="Mapa">
+    <section class="view view-mapa" id="v-mapa" data-view="mapa" hidden aria-label="Mapa">
       <div id="mapa" class="mapa"></div>
       <div class="map-ctrl" role="group" aria-label="Capas del mapa">
         <div class="seg seg-sm" role="radiogroup" aria-label="Fondo del mapa">
@@ -65,20 +65,20 @@
       </aside>
     </section>
 
-    <section class="view" id="v-hoy" data-view="hoy" hidden aria-label="Hoy"></section>
+    <section class="view" id="v-hoy" data-view="hoy" aria-label="Hoy"></section>
     <section class="view" id="v-guia" data-view="guia" hidden aria-label="Guía"></section>
     <section class="view" id="v-normas" data-view="normas" hidden aria-label="Normas"></section>
     <section class="view" id="v-diario" data-view="diario" hidden aria-label="Diario"></section>
   </main>
 
   <nav class="tabbar" aria-label="Secciones">
-    <a href="#mapa" data-tab="mapa" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
-      <span>Mapa</span>
-    </a>
-    <a href="#hoy" data-tab="hoy">
+    <a href="#hoy" data-tab="hoy" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 1-3 3 M3 16h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       <span>Hoy</span>
+    </a>
+    <a href="#mapa" data-tab="mapa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+      <span>Mapa</span>
     </a>
     <a href="#guia" data-tab="guia">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 8-6 12-4 2 1 4 3 5 4-1 1-3 3-5 4-4 2-9 1-12-4z M19 12l3-3v6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/></svg>

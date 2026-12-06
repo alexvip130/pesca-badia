@@ -19,6 +19,7 @@ export const estado = {
   guiaTab: 'especies',
   zonaPuntos: '',
   celdaSel: null,
+  masDetalle: false,
 };
 
 async function cargarJSON(ruta, porDefecto) {

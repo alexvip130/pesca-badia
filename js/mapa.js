@@ -117,7 +117,7 @@ function popupReserva(p) {
   </div>`;
 }
 
-/** Pinta los marcadores de las zonas; `estado` da el color del semáforo por id. */
+/** Pinta los marcadores de las zonas; `estado` da por id el color de la nota (buena, regular, mala o bloqueada). */
 export function pintarZonas(zonas, estado = {}, alElegir) {
   if (!mapa || !capaZonas) return;
   capaZonas.clearLayers();

@@ -6,8 +6,9 @@ import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { formularioSalida, activarSalida } from './compartir.js';
 import { htmlResumen, htmlPlan, notaHtml, notaTexto, listaFactores, AYUDA_NOTA, mejorRato } from './resumen.js';
 import { htmlJornada, jornadaActiva } from './jornada.js';
+import { htmlPortada, avisoTormenta } from './portada.js';
 import { olaEnPuesto, estadoAgua } from './estimaciones.js';
-import { favoritos, esFavorito } from './favoritos.js';
+import { esFavorito } from './favoritos.js';
 import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION, calidadDato } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
@@ -58,7 +59,7 @@ function textoCondicion(h, exp) {
 }
 
 // ---------- HOY ----------
-export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar }) {
+export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar, alTecnica }) {
   const ahora = new Date();
   const fecha = fechaLarga(ahora);
   const s0 = estado.series ? estado.series[0] : null;
@@ -70,15 +71,23 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
       </div>
       <button class="btn" type="button" data-accion="recargar">${estado.cargandoTiempo ? 'Cargando…' : 'Actualizar'}</button>
     </div>
+    <div class="seg seg-scroll" role="group" aria-label="Técnica">
+      ${TECNICAS_HOY.map((t) => `<button type="button" data-tecnica="${t}" aria-pressed="${estado.tecnica === t}">${TECNICAS[t]}</button>`).join('')}
+    </div>
     ${htmlJornada()}
     ${htmlAvisosHoy()}
-    ${(() => { const vs = vedasActivas(); return vs.length ? `<div class="callout c-info"><strong>Vedas activas hoy</strong><span>${vs.map((x) => esc(x.especie)).join(' · ')}</span><a class="small" href="#normas">Ver normas y fechas</a></div>` : ''; })()}`;
+    ${(() => { const vs = vedasActivas(); return vs.length ? `<div class="callout c-info"><strong>Vedas activas hoy</strong><span>${vs.map((x) => esc(x.especie)).join(' · ')}</span><a class="small" href="#normas">Ver normas y fechas</a></div>` : ''; })()}
+    ${avisoTormenta(s0)}`;
 
   if (!s0) {
     if (estado.cargandoTiempo) html += `<div class="vacio">Cargando la previsión de viento y mar…</div>`;
     else
       html += `<div class="callout c-warn"><strong>Sin previsión</strong><span>${esc(estado.errorTiempo || 'No se pudo cargar la previsión.')} Comprueba la conexión y pulsa Actualizar.</span></div>`;
-  } else {
+  } else html += htmlPortada();
+
+  // Lo demás, plegado: no se borra nada, pero no satura la portada.
+  html += `<details class="mas-detalle" ${estado.masDetalle ? 'open' : ''}><summary>Más detalle</summary><div class="stack mas-detalle-cuerpo">`;
+  if (s0) {
     const k = indiceAhora(s0);
     const h = s0[k];
     const r = rumbo(h.dir);
@@ -123,7 +132,6 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
     </section>`;
   }
 
-  html += seccionFavoritos();
   html += seccionCerca();
   html += formularioSalida();
 
@@ -155,10 +163,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
 
   // Puntuación por horas
   html += `<section class="stack" id="puntuacion">
-    <div class="section-head"><h3>¿Cuándo voy?</h3><span class="muted small">Nota de 0 a 10 por hora</span></div>
-    <div class="seg seg-scroll" role="group" aria-label="Técnica">
-      ${TECNICAS_HOY.map((t) => `<button type="button" data-tecnica="${t}" aria-pressed="${estado.tecnica === t}">${TECNICAS[t]}</button>`).join('')}
-    </div>
+    <div class="section-head"><h3>¿Cuándo voy?</h3><span class="muted small">Nota de 0 a 10 por hora · ${esc(TECNICAS[estado.tecnica])}</span></div>
     ${seccionPuntuacion()}
   </section>`;
 
@@ -207,20 +212,25 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
       : `<div class="vacio">Todavía no hay especies cargadas.</div>`}
   </section>`;
 
+  html += `</div></details>`;
   html += `<p class="disclaimer">Datos meteorológicos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Son modelos, no medidas de una boya: pueden fallar, sobre todo con tormentas de verano. La marea aquí es pequeña (10 a 30 cm) y la app no la usa. Los semáforos y el orden de zonas son criterios propios de la app.</p></div>`;
   el.innerHTML = html;
   activarSalida(el);
 
   el.querySelector('[data-accion="recargar"]')?.addEventListener('click', alRecargar);
+  el.querySelector('.mas-detalle')?.addEventListener('toggle', (ev) => {
+    estado.masDetalle = ev.target.open;
+  });
   const repintar = (ancla) => {
-    renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar });
+    renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar, alTecnica });
     if (ancla) document.getElementById(ancla)?.scrollIntoView({ block: 'start' });
   };
   el.querySelectorAll('[data-tecnica]').forEach((b) =>
     b.addEventListener('click', () => {
       estado.tecnica = b.dataset.tecnica;
       estado.celdaSel = null;
-      repintar('puntuacion');
+      repintar();
+      alTecnica?.();
     })
   );
   el.querySelector('#sel-zona-puntos')?.addEventListener('change', (ev) => {
@@ -237,8 +247,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   el.querySelectorAll('[data-momento]').forEach((b) =>
     b.addEventListener('click', () => {
       estado.momento = b.dataset.momento;
-      renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie });
-      document.getElementById('donde')?.scrollIntoView({ block: 'start' });
+      repintar('donde');
     })
   );
   el.querySelectorAll('[data-zona]').forEach((b) => b.addEventListener('click', () => alAbrirZona(b.dataset.zona)));
@@ -304,15 +313,6 @@ function tarjetaAhora(z, sub) {
     ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${esc(notaTexto(mejor.q))})</span>` : ''}
     <div class="row"><button type="button" class="btn" data-zona="${esc(z.id)}">Ver la zona</button></div>
   </li>`;
-}
-
-/** "Mis sitios": las zonas favoritas con sus condiciones de ahora. */
-function seccionFavoritos() {
-  const zs = favoritos().map(zonaPorId).filter(Boolean);
-  if (!zs.length) return `<p class="muted small" id="mis-sitios">★ Guarda tus sitios con «Guardar en Mis sitios» en la ficha de cada zona y aquí verás cómo están ahora.</p>`;
-  if (!estado.series) return `<p class="muted small" id="mis-sitios">Mis sitios: hace falta la previsión para ver cómo están ahora.</p>`;
-  return `<section class="stack" id="mis-sitios"><div class="section-head"><h3>Mis sitios</h3><span class="muted small">con ${esc(TECNICAS[estado.tecnica])}</span></div>
-    <ul class="list">${zs.map((z) => tarjetaAhora(z, `${esc(TIPOS_ZONA[z.tipo] || z.tipo)} · ${esc(z.municipio || '')}`)).join('')}</ul></section>`;
 }
 
 function seccionCerca() {
