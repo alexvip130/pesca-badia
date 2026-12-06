@@ -7,11 +7,12 @@ import { formularioSalida, activarSalida } from './compartir.js';
 import { htmlResumen, htmlPlan, notaHtml, notaTexto, listaFactores, AYUDA_NOTA, mejorRato } from './resumen.js';
 import { htmlJornada, jornadaActiva } from './jornada.js';
 import { htmlPortada, avisoTormenta } from './portada.js';
+import { indiceHoraElegida, tituloHora, htmlTiraHoras, htmlMetricas } from './horas.js';
 import { olaEnPuesto, estadoAgua } from './estimaciones.js';
 import { esFavorito } from './favoritos.js';
-import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flecha, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
-import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION, calidadDato } from './tiempo.js';
-import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
+import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
+import { rumbo, indiceAhora, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
+import { sol, luna, iconoLuna } from './astro.js';
 import * as diario from './diario.js';
 import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar, claseNota, esHoraDorada, compararRanking } from './puntuacion.js';
 import { cargarFoto, montarMedidor, pesoEstimado, identificar, iaDisponible } from './captura.js';
@@ -89,46 +90,15 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   html += `<details class="mas-detalle" ${estado.masDetalle ? 'open' : ''}><summary>Más detalle</summary><div class="stack mas-detalle-cuerpo">`;
   if (s0) {
     const k = indiceAhora(s0);
-    const h = s0[k];
-    const r = rumbo(h.dir);
-    const bf = beaufort(h.viento);
-    const tp = tendenciaPresion(s0, k);
+    const i = indiceHoraElegida(s0, k, estado.horaSel);
     const actualizado = new Date(estado.tiempo.ts);
     html += `<p class="muted small">Previsión de Open-Meteo para el centro de la bahía · actualizada a las ${hora(actualizado)}${estado.tiempo.desdeCache && estado.tiempo.error ? ' · sin conexión, datos guardados' : ''}</p>
-    <div class="metrics">
-      <div class="metric hero">
-        ${flecha(h.dir, 'wind-arrow')}
-        ${marca(calidadDato(h.viento, 'viento', estado.tecnica, { racha: h.racha }))}
-        <div class="stack" style="gap:0">
-          <span class="metric-k">Viento</span>
-          <span class="metric-v">${r ? esc(r.nombre) : '–'} <small>${r ? esc(r.cardinal) : ''}</small></span>
-          <span class="metric-s">${num(h.viento)} kn · fuerza ${bf ?? '–'} (${esc(NOMBRE_BEAUFORT[bf] || '')}) · rachas ${num(h.racha)} kn</span>
-        </div>
-      </div>
-      <div class="metric">${marca(calidadDato(h.ola, 'ola', estado.tecnica))}<span class="metric-k">Ola</span><span class="metric-v">${num(h.ola, 1)}<small>m</small></span><span class="metric-s">${h.periodo != null ? `periodo ${num(h.periodo)} s` : ''}${h.olaDir != null ? ` · del ${esc(rumbo(h.olaDir)?.nombre || '')}` : ''}</span></div>
-      <div class="metric">${marca(calidadDato(h.mar, 'ola', estado.tecnica, { sinMinimo: true }))}<span class="metric-k">Mar de fondo</span><span class="metric-v">${num(h.mar, 1)}<small>m</small></span><span class="metric-s">${h.marPeriodo != null ? `periodo ${num(h.marPeriodo)} s` : ''}${h.marDir != null ? ` · del ${esc(rumbo(h.marDir)?.nombre || '')}` : ''}</span></div>
-      <div class="metric"><span class="metric-k">Agua</span><span class="metric-v">${num(h.agua, 1)}<small>°C</small></span><span class="metric-s">temperatura en superficie</span></div>
-      <div class="metric"><span class="metric-k">Presión</span><span class="metric-v">${num(h.presion)}<small>hPa</small></span><span class="metric-s">${tp ? `${tp.texto} (${tp.d > 0 ? '+' : ''}${num(tp.d, 1)} en 3 h)` : ''}</span></div>
-      <div class="metric">${marca(calidadDato(h.lluviaProb, 'lluvia', estado.tecnica))}<span class="metric-k">Aire</span><span class="metric-v">${num(h.temp)}<small>°C</small></span><span class="metric-s">nubes ${num(h.nubes)} % · lluvia ${num(h.lluviaProb)} %</span></div>
-    </div>
-    <p class="muted small leyenda-marcas"><span class="marca bien"></span> bien <span class="marca regular"></span> regular <span class="marca mal"></span> mal para ${esc(TECNICAS[estado.tecnica])} (viento, ola y lluvia). El agua y la presión no llevan color: no hay una regla fiable.</p>`;
-
-    // Próximas horas
-    const desde = Math.max(0, k);
-    const horas = s0.slice(desde, desde + 36);
-    html += `<section class="stack">
-      <h3>Próximas horas</h3>
-      <div class="hourly" role="list">
-        ${horas
-          .map((x, i) => `<div class="hour ${esDeNoche(x.t) ? 'noche' : ''} ${i === 0 ? 'ahora' : ''}" role="listitem">
-            <span class="h">${i === 0 ? 'Ahora' : esc(horaCorta(new Date(x.t))) + 'h'}</span>
-            ${flecha(x.dir)}
-            <span class="k">${num(x.viento)}</span>
-            <span class="muted">kn</span>
-            <span>${num(x.ola, 1)} m</span>
-          </div>`)
-          .join('')}
-      </div>
+    <section class="stack" id="proximas-horas">
+      <div class="section-head"><h3>Próximas horas</h3><span class="muted small">Toca una hora para ver su tiempo</span></div>
+      <div class="hourly" role="group" aria-label="Elige una hora">${htmlTiraHoras(s0, k, i)}</div>
+      <span class="eyebrow" id="titulo-hora" aria-live="polite">${esc(tituloHora(s0, i, k))}</span>
+      <div id="metricas-hora">${htmlMetricas(s0, i)}</div>
+      <p class="muted small leyenda-marcas"><span class="marca bien"></span> bien <span class="marca regular"></span> regular <span class="marca mal"></span> mal para ${esc(TECNICAS[estado.tecnica])} (viento, ola y lluvia). El agua y la presión no llevan color: no hay una regla fiable.</p>
     </section>`;
   }
 
@@ -214,7 +184,9 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
 
   html += `</div></details>`;
   html += `<p class="disclaimer">Datos meteorológicos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Son modelos, no medidas de una boya: pueden fallar, sobre todo con tormentas de verano. La marea aquí es pequeña (10 a 30 cm) y la app no la usa. Los semáforos y el orden de zonas son criterios propios de la app.</p></div>`;
+  const scrolls = ['.hourly', '.seg-scroll'].map((sel) => [sel, el.querySelector(sel)?.scrollLeft || 0]);
   el.innerHTML = html;
+  for (const [sel, x] of scrolls) if (x) { const n = el.querySelector(sel); if (n) n.scrollLeft = x; }
   activarSalida(el);
 
   el.querySelector('[data-accion="recargar"]')?.addEventListener('click', alRecargar);
@@ -242,6 +214,19 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
     b.addEventListener('click', () => {
       estado.celdaSel = Number(b.dataset.celda);
       repintar('detalle-hora');
+    })
+  );
+  el.querySelectorAll('[data-hora]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const s = estado.series?.[0];
+      if (!s) return;
+      const k = indiceAhora(s);
+      const t = Number(b.dataset.hora);
+      estado.horaSel = t === s[k].t ? null : t;
+      const i = indiceHoraElegida(s, k, estado.horaSel);
+      el.querySelector('#metricas-hora').innerHTML = htmlMetricas(s, i);
+      el.querySelector('#titulo-hora').textContent = tituloHora(s, i, k);
+      el.querySelectorAll('[data-hora]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.hora) === s[i].t)));
     })
   );
   el.querySelectorAll('[data-momento]').forEach((b) =>
@@ -341,9 +326,6 @@ function seccionCerca() {
     <p class="muted small">Es la previsión del modelo para la hora actual (Open-Meteo, se renueva cada hora). La app la refresca sola cada 15 minutos mientras está abierta. No es una medición en directo: mira siempre el mar antes de ponerte en la roca.</p>
   </section>`;
 }
-
-const NOMBRE_CALIDAD = { bien: 'Bien', regular: 'Regular', mal: 'Mal' };
-const marca = (c) => (c ? `<span class="marca ${c}" role="img" aria-label="${NOMBRE_CALIDAD[c]} para ${esc(TECNICAS[estado.tecnica])}" title="${NOMBRE_CALIDAD[c]} para ${esc(TECNICAS[estado.tecnica])}"></span>` : '');
 
 // ---------- PUNTUACIÓN ----------
 const DIA_CORTO = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });

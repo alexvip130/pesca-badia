@@ -456,3 +456,12 @@ table.heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--s
 .mas-detalle { border-top: 1px solid var(--line); padding-top: 10px; }
 .mas-detalle > summary { cursor: pointer; font-weight: 700; color: var(--sea); padding: 6px 0; list-style-position: inside; }
 .mas-detalle-cuerpo { margin-top: 10px; }
+
+/* Próximas horas tocables (06/12/2026): cada hora es un botón y la elegida se rellena. */
+button.hour { font: inherit; color: inherit; cursor: pointer; }
+.hour[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--surface); }
+.hour[aria-pressed="true"] .h, .hour[aria-pressed="true"] .muted, .hour[aria-pressed="true"] svg { color: var(--surface); }
+#titulo-hora { margin-top: 4px; }
+.hour.nuevo-dia { border-left: 3px solid var(--buoy); }
+.hour.nuevo-dia .h { color: var(--buoy); text-transform: capitalize; }
+.hour.nuevo-dia[aria-pressed="true"] .h { color: var(--surface); }

@@ -20,6 +20,7 @@ export const estado = {
   zonaPuntos: '',
   celdaSel: null,
   masDetalle: false,
+  horaSel: null,
 };
 
 async function cargarJSON(ruta, porDefecto) {
