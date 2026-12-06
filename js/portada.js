@@ -16,10 +16,23 @@ function serieZona(id) {
   return i >= 0 ? estado.series[i] : null;
 }
 
-/** Las mejores zonas para recomendar a esa hora: sin las de `excluir`, sin tormenta y con nota de 4 o más. */
+/** Primera hora con tormenta (códigos 95, 96 y 99) en las próximas 12 horas de una serie, o null. */
+export function tormentaProxima(serie, ahora = Date.now()) {
+  if (!serie) return null;
+  return serie.find((x) => x.t >= ahora - 3.6e6 && x.t <= ahora + 12 * 3.6e6 && TORMENTA.has(x.codigo)) || null;
+}
+
+// Avisos fijos de la zona que la tarjeta no puede callar (reserva, puerto, normas por revisar).
+const AVISO_ZONA = {
+  reserva: ['ojo', 'Reserva marina: mira sus normas en la ficha'],
+  puerto: ['ojo', 'Junto a un puerto: dentro no se puede pescar'],
+  verificar: ['ojo', 'Revisa las normas del lugar'],
+};
+
+/** Las mejores zonas para recomendar a esa hora: sin las de `excluir`, sin tormenta en 12 h y con nota de 4 o más. */
 export function recomendadas(ms, tecnica, { excluir = [], limite = 3 } = {}) {
   return mejoresZonas(ms, tecnica, { limite: 99 })
-    .filter(({ z, p }) => !excluir.includes(z.id) && !p.aviso && p.total >= NOTA_MINIMA)
+    .filter(({ z, p }) => !excluir.includes(z.id) && !p.aviso && p.total >= NOTA_MINIMA && !tormentaProxima(serieZona(z.id), ms))
     .slice(0, limite);
 }
 
@@ -35,8 +48,11 @@ export function tarjetaPortada(z) {
   const viento = rumbo(h.dir);
   const lineas = [];
   if (r) lineas.push(`<span class="tp-aviso ${r.nivel === 'rojo' ? 'mal' : 'ojo'}">${esc(r.texto)}</span>`);
+  const fijo = AVISO_ZONA[z.aviso];
+  if (fijo) lineas.push(`<span class="tp-aviso ${fijo[0]}">${esc(fijo[1])}</span>`);
   if (!prohibido && !p.bloqueo) {
-    if (p.aviso) lineas.push(`<span class="tp-aviso mal">⛈ ${esc(p.aviso)}</span>`);
+    const tormenta = tormentaProxima(serie);
+    if (tormenta) lineas.push(`<span class="tp-aviso mal">⛈ Tormenta prevista hacia las ${esc(horaCorta(new Date(tormenta.t)))}:00</span>`);
     if (p.precaucion) lineas.push(`<span class="tp-aviso ojo">${esc(p.precaucion)}</span>`);
     if (p.etiquetas.length) lineas.push(`<span class="tp-etiqueta">${esc(p.etiquetas.join(' · '))}</span>`);
   }
@@ -71,7 +87,6 @@ export function htmlPortada() {
 
 /** Línea de aviso si hay tormenta prevista en las próximas 12 horas (serie de la bahía). */
 export function avisoTormenta(serie, ahora = Date.now()) {
-  if (!serie) return '';
-  const h = serie.find((x) => x.t >= ahora - 3.6e6 && x.t <= ahora + 12 * 3.6e6 && TORMENTA.has(x.codigo));
+  const h = tormentaProxima(serie, ahora);
   return h ? `<div class="callout c-bad" id="aviso-tormenta"><strong>⛈ Tormenta prevista hacia las ${esc(horaCorta(new Date(h.t)))}:00</strong><span>Con una caña de carbono en la mano, mejor no salir.</span></div>` : '';
 }
