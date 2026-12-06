@@ -167,10 +167,11 @@ main { grid-area: main; position: relative; min-height: 0; overflow: hidden; }
   bottom: 18px;
   display: inline-flex; align-items: center; gap: 8px;
   border: 0; border-radius: 99px; padding: 13px 20px;
-  background: var(--buoy); color: #fff; font-weight: 700; font-size: 1rem;
+  background: var(--buoy); color: var(--bg); font-weight: 700; font-size: 1rem;
   box-shadow: var(--shadow); cursor: pointer; white-space: nowrap;
 }
 :root[data-theme="noche"] .fab { color: #000; }
+:root[data-theme="light"] .fab { color: #fff; }
 .fab svg { width: 22px; height: 22px; }
 .map-nota {
   position: absolute; z-index: 800; left: max(10px, env(safe-area-inset-left, 0px)); right: 64px; top: 58px;
@@ -219,6 +220,11 @@ main { grid-area: main; position: relative; min-height: 0; overflow: hidden; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
 .leaflet-popup-content { margin: 12px 14px; }
 .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); }
+/* Leaflet trae estos controles en claro: siguen el tema */
+.leaflet-bar a:hover, .leaflet-bar a:focus { background-color: var(--surface-2); color: var(--ink); }
+.leaflet-bar a.leaflet-disabled { background-color: var(--surface); color: var(--ink-2); opacity: .55; }
+.leaflet-control-scale-line { background: var(--surface); color: var(--ink-2); border-color: var(--line); text-shadow: none; }
+.leaflet-popup-content a { color: var(--sea); }
 
 /* Ficha deslizable */
 .sheet {
@@ -401,7 +407,7 @@ table.heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--s
 .n0 { background: var(--s0); color: var(--s-ink); } .n1 { background: var(--s1); color: var(--s-ink); }
 .n2 { background: var(--s2); color: var(--s-ink); } .n3 { background: var(--s3); color: var(--s-ink); }
 .n4 { background: var(--s4); color: var(--s-ink-alto); } .n5 { background: var(--s5); color: var(--s-ink-alto); }
-.nx { background: repeating-linear-gradient(45deg, var(--surface-2) 0 4px, var(--surface) 4px 8px); color: var(--ink-2); border: 3px solid var(--line); }
+.nx { background: repeating-linear-gradient(45deg, var(--surface-2) 0 4px, var(--surface) 4px 8px); color: var(--ink-2); }
 .hc-chip { border: 0; }
 .hz { width: 46px; min-height: 52px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 0; }
 .hz b { font: 700 1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
@@ -413,13 +419,18 @@ table.heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--s
 .nota b { font: inherit; }
 .nota i { font: 700 .62rem/1.2 var(--font-body); font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
 /* Nota simple (06/12/2026): tres niveles, los mismos colores en toda la app. */
+/* Celdas de las tablas de calor (¿Cuándo voy?, próximos días): rellenas, para leerse de un vistazo */
+.n-buena { background: var(--ok-soft); color: var(--ok-txt); }
+.n-regular { background: var(--warn-soft); color: var(--warn-txt); }
+.n-mala { background: var(--bad-soft); color: var(--bad-txt); }
 /* Noche de escollera: la nota es un anillo de color; en el tema claro, un círculo relleno suave */
-.n-buena { background: transparent; border: 3px solid var(--ok); color: var(--ok-txt); }
-.n-regular { background: transparent; border: 3px solid var(--warn); color: var(--warn-txt); }
-.n-mala { background: transparent; border: 3px solid var(--bad); color: var(--bad-txt); }
-:root[data-theme="light"] .n-buena { background: var(--ok-soft); border-color: var(--ok-soft); }
-:root[data-theme="light"] .n-regular { background: var(--warn-soft); border-color: var(--warn-soft); }
-:root[data-theme="light"] .n-mala { background: var(--bad-soft); border-color: var(--bad-soft); }
+.nota.n-buena { background: transparent; border: 3px solid var(--ok); }
+.nota.n-regular { background: transparent; border: 3px solid var(--warn); }
+.nota.n-mala { background: transparent; border: 3px solid var(--bad); }
+.nota.nx { border: 3px solid var(--line); }
+:root[data-theme="light"] .nota.n-buena { background: var(--ok-soft); border-color: var(--ok-soft); }
+:root[data-theme="light"] .nota.n-regular { background: var(--warn-soft); border-color: var(--warn-soft); }
+:root[data-theme="light"] .nota.n-mala { background: var(--bad-soft); border-color: var(--bad-soft); }
 .hc.dorada { position: relative; }
 .sol-dorado { position: absolute; top: -6px; right: -5px; font-size: .62rem; line-height: 1; }
 .experiencia { gap: 8px; }
