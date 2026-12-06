@@ -1,58 +1,54 @@
-/* Carta náutica de bolsillo: mar de la Badia, verde posidonia y naranja de corcho.
-   Pensada para leerse a pleno sol en una roca y de noche en la escollera. */
+/* Noche de escollera (06/12/2026): oscuro por defecto, para leerse de noche en la escollera.
+   Siguen el tema claro (carta náutica, para el sol) y el de noche en rojo. */
 :root {
-  --bg: #eef3f5;
-  --surface: #ffffff;
-  --surface-2: #e3ecef;
-  --ink: #0d2230;
-  --ink-2: #4b6271;
-  --line: #cddae0;
-  --sea: #0b4f6c;
-  --sea-soft: #d5e7ee;
-  --posidonia: #2d6a4f;
-  --buoy: #e4572e;
-  --ok: #1d8348;
-  --warn: #b7791f;
-  --bad: #c0392b;
-  --ok-soft: #dcf1e4;
-  --warn-soft: #fbefd5;
-  --bad-soft: #f9e0dd;
-  --shadow: 0 6px 24px rgba(13, 34, 48, .14);
-  --s0: #eef4f6; --s1: #d3e6ee; --s2: #a9cfdf; --s3: #6fb0cb; --s4: #2f86ad; --s5: #0b4f6c;
-  --s-ink: #0d2230; --s-ink-alto: #ffffff;
+  --bg: #08151d;
+  --surface: #102330;
+  --surface-2: #15303f;
+  --ink: #e4eef2;
+  --ink-2: #9db5c1;
+  --line: #1c3a4b;
+  --sea: #5bb8dc;
+  --sea-soft: #12384a;
+  --posidonia: #62bd8f;
+  --buoy: #ff7b4f;
+  --ok: #43c47a;
+  --warn: #e8b13d;
+  --bad: #ff6b5d;
+  --ok-soft: #10301f;
+  --warn-soft: #33270c;
+  --bad-soft: #3a1714;
+  /* Texto de color: más claro que el anillo para leerse en letra pequeña */
+  --ok-txt: #6fe09d;
+  --warn-txt: #f4c766;
+  --bad-txt: #ff8c80;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .5);
+  --s0: #10212b; --s1: #15394a; --s2: #1b5a73; --s3: #24809f; --s4: #3fa9cf; --s5: #8fd6f2;
+  --s-ink: #e2edf1; --s-ink-alto: #07141c;
   --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
   --r: 12px;
   --tab-h: 62px;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="noche"]) {
-    --bg: #07141c; --surface: #0e202b; --surface-2: #15303f; --ink: #e2edf1; --ink-2: #97afbb;
-    --line: #22394a; --sea: #5bb8dc; --sea-soft: #12384a; --posidonia: #62bd8f; --buoy: #ff7b4f;
-    --ok: #43c47a; --warn: #e8b13d; --bad: #ff6b5d; --ok-soft: #10301f; --warn-soft: #33270c; --bad-soft: #3a1714;
-    --shadow: 0 6px 24px rgba(0, 0, 0, .5);
-    --s0: #10212b; --s1: #15394a; --s2: #1b5a73; --s3: #24809f; --s4: #3fa9cf; --s5: #8fd6f2;
-    --s-ink: #e2edf1; --s-ink-alto: #07141c;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --s0: #10212b; --s1: #15394a; --s2: #1b5a73; --s3: #24809f; --s4: #3fa9cf; --s5: #8fd6f2;
-  --s-ink: #e2edf1; --s-ink-alto: #07141c;
-  --bg: #07141c; --surface: #0e202b; --surface-2: #15303f; --ink: #e2edf1; --ink-2: #97afbb;
-  --line: #22394a; --sea: #5bb8dc; --sea-soft: #12384a; --posidonia: #62bd8f; --buoy: #ff7b4f;
-  --ok: #43c47a; --warn: #e8b13d; --bad: #ff6b5d; --ok-soft: #10301f; --warn-soft: #33270c; --bad-soft: #3a1714;
-  --shadow: 0 6px 24px rgba(0, 0, 0, .5);
   color-scheme: dark;
+}
+/* Claro: carta náutica de bolsillo (mar de la Badia, verde posidonia y naranja de corcho), para el sol */
+:root[data-theme="light"] {
+  --bg: #eef3f5; --surface: #ffffff; --surface-2: #e3ecef; --ink: #0d2230; --ink-2: #4b6271;
+  --line: #cddae0; --sea: #0b4f6c; --sea-soft: #d5e7ee; --posidonia: #2d6a4f; --buoy: #e4572e;
+  --ok: #1d8348; --warn: #b7791f; --bad: #c0392b; --ok-soft: #dcf1e4; --warn-soft: #fbefd5; --bad-soft: #f9e0dd;
+  --ok-txt: #17703f; --warn-txt: #8a5a0f; --bad-txt: #ae3125;
+  --shadow: 0 6px 24px rgba(13, 34, 48, .14);
+  --s0: #eef4f6; --s1: #d3e6ee; --s2: #a9cfdf; --s3: #6fb0cb; --s4: #2f86ad; --s5: #0b4f6c;
+  --s-ink: #0d2230; --s-ink-alto: #ffffff;
+  color-scheme: light;
 }
 /* Modo noche: todo en rojo para no perder la visión nocturna en la escollera */
 :root[data-theme="noche"] {
   --s0: #140303; --s1: #2a0705; --s2: #4a0d08; --s3: #7a160d; --s4: #b82316; --s5: #ff4a3a;
   --s-ink: #ff8a7a; --s-ink-alto: #000000;
-  --bg: #000000; --surface: #120303; --surface-2: #1f0606; --ink: #ff5b4a; --ink-2: #b3392e;
+  --bg: #000000; --surface: #120303; --surface-2: #1f0606; --ink: #ff5b4a; --ink-2: #db4c3f;
   --line: #3a0b08; --sea: #ff5b4a; --sea-soft: #2a0705; --posidonia: #ff5b4a; --buoy: #ff7a5c;
   --ok: #ff5b4a; --warn: #ff8a6b; --bad: #ff2e1f; --ok-soft: #200504; --warn-soft: #260806; --bad-soft: #330806;
+  --ok-txt: #ff5b4a; --warn-txt: #ff8a6b; --bad-txt: #ff2e1f;
   --shadow: none;
   color-scheme: dark;
 }
@@ -91,13 +87,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   grid-area: top;
   display: flex; align-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top, 0px) + 8px) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
-  background: var(--sea);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
   z-index: 1100;
 }
-:root[data-theme="noche"] .topbar { background: var(--surface); color: var(--ink); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="noche"]) .topbar { background: var(--surface); color: var(--ink); } }
-:root[data-theme="dark"] .topbar { background: var(--surface); color: var(--ink); }
+:root[data-theme="light"] .topbar { background: var(--sea); color: #fff; }
 .brand { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; margin-right: auto; }
 .brand-mark { width: 30px; height: 30px; }
 .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: .02em; }
