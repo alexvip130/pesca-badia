@@ -12,7 +12,7 @@ import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flech
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION, calidadDato } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
 import * as diario from './diario.js';
-import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar, claseNota, esHoraDorada } from './puntuacion.js';
+import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar, claseNota, esHoraDorada, compararRanking } from './puntuacion.js';
 import { cargarFoto, montarMedidor, pesoEstimado, identificar, iaDisponible } from './captura.js';
 
 const TECNICAS_HOY = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting'];
@@ -178,7 +178,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
     const orden = estado.zonas
       .filter((z) => ev[z.id] && z.aviso !== 'prohibido')
       .map((z) => ({ z, e: ev[z.id], r: restriccionAhora(z, cuando) }))
-      .sort((a, b) => (a.r?.nivel === 'rojo') - (b.r?.nivel === 'rojo') || b.e.puntos - a.e.puntos);
+      .sort(compararRanking(estado.tecnica));
     const prohibidas = estado.zonas.filter((z) => z.aviso === 'prohibido').length;
     const visibles = orden.slice(0, 10);
     html += `<ol class="ranking">

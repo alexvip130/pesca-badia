@@ -52,12 +52,27 @@ export function especiesEnTemporada(ms, tecnica) {
     .map((e) => e.nombre.split(' /')[0]);
 }
 
-function textoPrecaucion(zona, h) {
-  const racha = h.racha ?? h.viento;
-  if (racha != null && racha >= 22) return `Rachas ${num(racha)} kn · con precaución`;
-  if (h.ola != null && h.ola >= limitesOla(zona).ambar) return `Olas ${num(h.ola, 1)} m · con precaución`;
-  return `Viento de cara ${num(h.viento)} kn · con precaución`;
+/** Por qué la nota tiene tope: peligro (rojo), precaución (ámbar) o falta de datos. null si no hay nada que avisar. */
+function textoAviso(zona, h, semaforo) {
+  if (h.ola == null && h.viento == null) return 'Sin datos del mar: míralo antes de salir';
+  if (semaforo === 'rojo' || semaforo === 'ambar') {
+    const rojo = semaforo === 'rojo';
+    const sufijo = rojo ? 'peligroso' : 'con precaución';
+    const limRacha = rojo ? 30 : 22;
+    const lim = limitesOla(zona);
+    if (h.racha != null && h.racha >= limRacha) return `Rachas ${num(h.racha)} kn · ${sufijo}`;
+    if (h.ola != null && h.ola >= (rojo ? lim.rojo : lim.ambar)) return `Olas ${num(h.ola, 1)} m · ${sufijo}`;
+    if (h.racha == null && h.viento != null && h.viento >= limRacha) return `Viento ${num(h.viento)} kn · ${sufijo}`;
+    return `Viento de cara ${num(h.viento)} kn · ${sufijo}`;
+  }
+  if (h.ola == null) return 'Sin dato de olas: mira el mar antes de salir';
+  if (h.viento == null) return 'Sin dato de viento: mira el mar antes de salir';
+  return null;
 }
+
+/** Orden de «¿Dónde pesco?»: las que no se pueden pescar al final; antes, las zonas donde encaja la técnica. */
+export const compararRanking = (tecnica) => (a, b) =>
+  (a.r?.nivel === 'rojo') - (b.r?.nivel === 'rojo') || encajaTecnica(b.z, tecnica) - encajaTecnica(a.z, tecnica) || b.e.puntos - a.e.puntos;
 
 /**
  * Puntúa una zona a una hora: { total (entero 0-10), palabra, factores [olas, viento], etiquetas,
@@ -88,12 +103,14 @@ export function puntuar(zona, serie, k, tecnica) {
   let total = Math.round(ev.puntos / 10);
   if (ev.semaforo === 'rojo') total = Math.min(total, TOPE.rojo);
   if (ev.semaforo === 'ambar') total = Math.min(total, TOPE.ambar);
+  // Sin olas o sin viento, la nota no puede decir «buena»: falta la mitad de lo que la explica.
+  if (h.ola == null || h.viento == null) total = Math.min(total, TOPE.ambar);
   let aviso = null;
   if (TORMENTA.has(h.codigo)) {
     total = Math.min(total, TOPE.tormenta);
     aviso = 'Tormenta: con una caña de carbono en la mano, mejor no salir.';
   }
-  const precaucion = ev.semaforo === 'ambar' ? textoPrecaucion(zona, h) : null;
+  const precaucion = textoAviso(zona, h, ev.semaforo);
   return { total, palabra: palabraNota(total), factores, etiquetas, precaucion, bloqueo, aviso, semaforo: ev.semaforo };
 }
 

@@ -13,7 +13,7 @@ export const AYUDA_NOTA = 'Nota de 0 a 10: olas y viento según la técnica y ha
 
 /** La nota tal como se pinta en toda la app: número entero y palabra, o «–» si no se puede pescar. */
 export function notaHtml(p, bloqueado = false) {
-  if (bloqueado || !p || p.total == null) return '<span class="nota nx">–</span>';
+  if (bloqueado || !p || p.total == null || p.bloqueo) return '<span class="nota nx">–</span>';
   return `<span class="nota ${claseNota(p.total)}"><b>${p.total}</b><i>${esc(p.palabra || '')}</i></span>`;
 }
 
