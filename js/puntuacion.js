@@ -114,6 +114,13 @@ export function puntuar(zona, serie, k, tecnica) {
   return { total, palabra: palabraNota(total), factores, etiquetas, precaucion, bloqueo, aviso, semaforo: ev.semaforo };
 }
 
+/** Color del marcador de una zona en el mapa: el de su nota, o 'bloqueada' si ahora no se puede pescar. */
+export function estadoNotaZona(zona, serie, k, tecnica) {
+  if (zona.aviso === 'prohibido') return 'bloqueada';
+  const p = puntuar(zona, serie, k, tecnica);
+  return p.bloqueo ? 'bloqueada' : p.palabra || 'bloqueada';
+}
+
 /**
  * Para cada día y hora visible, la mejor zona (o la zona elegida) y su puntuación.
  * Devuelve [{ fecha, etiqueta, celdas: [{ hora, ms, total, zona, pasada, detalle }] }].
