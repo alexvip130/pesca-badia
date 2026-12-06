@@ -26,7 +26,7 @@ export function listaFactores(p) {
     .map((f) => `<li class="factor"><div class="entry small"><strong>${esc(f.nombre)}</strong><span class="tabular">${num(f.puntos / 10)}</span></div>
       <span class="fitbar"><span style="width:${Math.max(2, f.puntos)}%"></span></span><span class="small muted">${esc(f.texto)}</span></li>`)
     .join('')}</ul>
-    ${p.precaucion ? `<p class="small" style="color:var(--warn);font-weight:700">${esc(p.precaucion)}</p>` : ''}`;
+    ${p.precaucion ? `<p class="small" style="color:var(--warn-txt);font-weight:700">${esc(p.precaucion)}</p>` : ''}`;
 }
 
 /** ¿Es `q` mejor rato que `mejor`? A igual nota, gana el amanecer o el atardecer (sin mover la nota). */

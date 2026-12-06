@@ -163,7 +163,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
           <span class="rank-name">${esc(z.nombre)} <span class="muted small">· ${esc(z.municipio || '')}</span></span>
           <span class="pill s-${e.semaforo}">${esc(TEXTO_SEMAFORO[e.semaforo])}</span>
           <span class="fitbar" aria-label="Encaje ${e.puntos} de 100"><span style="width:${e.puntos}%"></span></span>
-          <span class="rank-why">${esc(textoCondicion(e.h, e.exp))}${e.tieneTecnica ? '' : ' · técnica poco habitual aquí'}${r ? `<br><strong style="color:var(--${r.nivel === 'rojo' ? 'bad' : 'warn'})">${esc(r.texto)}</strong>` : ''}</span>
+          <span class="rank-why">${esc(textoCondicion(e.h, e.exp))}${e.tieneTecnica ? '' : ' · técnica poco habitual aquí'}${r ? `<br><strong style="color:var(--${r.nivel === 'rojo' ? 'bad' : 'warn'}-txt)">${esc(r.texto)}</strong>` : ''}</span>
         </button></li>`)
         .join('')}
     </ol>
@@ -288,11 +288,11 @@ function tarjetaAhora(z, sub) {
       <span class="muted small">${sub}</span></div>
       ${notaHtml(p, prohibido || Boolean(p.bloqueo))}</div>
     <div class="row"><span class="pill s-${p.semaforo}">${esc(TEXTO_SEMAFORO[p.semaforo])}</span>${prohibido ? '<span class="pill s-rojo">Prohibido pescar</span>' : ''}</div>
-    ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'});font-weight:700">${esc(restriccion.texto)}</span>` : ''}
-    ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
-    ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
+    ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'}-txt);font-weight:700">${esc(restriccion.texto)}</span>` : ''}
+    ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn-txt);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
+    ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn-txt);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
     ${z.sin_datos_pesca ? '<span class="small muted">Sin datos de pesca: solo el estado del mar.</span>' : ''}
-    ${p.precaucion && !prohibido ? `<span class="small" style="color:var(--warn);font-weight:700">${esc(p.precaucion)}</span>` : ''}
+    ${p.precaucion && !prohibido ? `<span class="small" style="color:var(--warn-txt);font-weight:700">${esc(p.precaucion)}</span>` : ''}
     ${p.etiquetas.length && !prohibido ? `<span class="small muted">${esc(p.etiquetas.join(' · '))}</span>` : ''}
     <span class="small">${r ? `${esc(r.nombre)} ${num(h.viento)} kn (rachas ${num(h.racha)})` : 'Viento sin dato'}${h.ola != null ? ` · ola ${num(h.ola, 1)} m${h.periodo != null ? `, ${num(h.periodo)} s` : ''}` : ''}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</span>
     ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${esc(notaTexto(mejor.q))})</span>` : ''}

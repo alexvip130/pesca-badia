@@ -54,7 +54,7 @@ const NIVELES = {
 function culinario(vc) {
   if (!vc || !vc.nivel) return '';
   const n = NIVELES[plano(vc.nivel)] ?? null;
-  if (n == null) return `<span class="small" style="color:var(--warn);font-weight:700">${esc(vc.nivel)}</span>`;
+  if (n == null) return `<span class="small" style="color:var(--warn-txt);font-weight:700">${esc(vc.nivel)}</span>`;
   return `<span class="stars" aria-label="Cocina: ${esc(vc.nivel)}" title="Cocina: ${esc(vc.nivel)}">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
 }
 function textoFuente(x) {

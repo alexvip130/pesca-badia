@@ -113,7 +113,7 @@ function popupReserva(p) {
     ${p.reglas_costa ? `<span class="small">${esc(p.reglas_costa)}</span>` : ''}
     ${p.norma ? `<span class="muted small">${esc(p.norma)}</span>` : ''}
     ${url ? `<a class="small" href="${esc(url)}" target="_blank" rel="noopener">Ver norma oficial</a>` : ''}
-    ${p.metodo_coordenadas === 'aproximado' ? '<span class="small" style="color:var(--warn)">Límite aproximado</span>' : ''}
+    ${p.metodo_coordenadas === 'aproximado' ? '<span class="small" style="color:var(--warn-txt)">Límite aproximado</span>' : ''}
   </div>`;
 }
 
