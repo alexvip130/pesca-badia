@@ -35,6 +35,7 @@ export function iniciarMapa(el, { reservas, puertos = [], alElegirZona }) {
 
   fondos.mapa = L().tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
+    className: 'fondo-mapa', // el tema oscuro oscurece solo esta capa (no el satélite ni la posidonia)
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
   });
   fondos.satelite = L().tileLayer(

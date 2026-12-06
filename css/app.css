@@ -143,6 +143,10 @@ main { grid-area: main; position: relative; min-height: 0; overflow: hidden; }
 .mapa { position: absolute; inset: 0; background: var(--sea-soft); }
 .leaflet-container { font: 14px/1.4 var(--font-body); background: var(--sea-soft); }
 .leaflet-control-attribution { font-size: 10px; }
+.leaflet-container .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--ink-2); }
+.leaflet-control-attribution a { color: var(--sea); }
+/* Noche de escollera: mapa oscuro invirtiendo el fondo de OpenStreetMap (el satélite, la posidonia, los marcadores y los popups quedan igual) */
+:root:not([data-theme="light"]):not([data-theme="noche"]) .fondo-mapa { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.8); }
 .map-ctrl {
   position: absolute; top: 10px; left: max(10px, env(safe-area-inset-left, 0px)); z-index: 800;
   display: flex; flex-wrap: nowrap; gap: 6px; max-width: calc(100% - 66px);
