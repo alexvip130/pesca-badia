@@ -3,28 +3,40 @@
 import { estado, especiePorNombre } from './estado.js';
 import { esc, num, hora, horaCorta, TECNICAS, restriccionAhora, mesActual } from './ui.js';
 import { evaluar, indiceAhora } from './tiempo.js';
-import { puntuar } from './puntuacion.js';
+import { puntuar, claseNota, esHoraDorada, especiesEnTemporada } from './puntuacion.js';
 import { avisosParaZona } from './avisos.js';
-import { esDeNoche } from './astro.js';
 import { olaEnPuesto } from './estimaciones.js';
 
 const TORMENTA = new Set([95, 96, 99]);
-export const nivel = (t) => (t == null ? 'x' : t >= 8.5 ? 5 : t >= 7 ? 4 : t >= 5.5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0);
+/** Texto de ayuda de la nota (el mismo en toda la app). */
+export const AYUDA_NOTA = 'Nota de 0 a 10: olas y viento según la técnica y hacia dónde mira la costa. Con precaución no pasa de 6; con peligro, de 2. Criterio de la app; no predice capturas.';
 
-/** Lista del desglose de una nota (la misma que en "¿Cuándo voy?"). */
+/** La nota tal como se pinta en toda la app: número entero y palabra, o «–» si no se puede pescar. */
+export function notaHtml(p, bloqueado = false) {
+  if (bloqueado || !p || p.total == null) return '<span class="nota nx">–</span>';
+  return `<span class="nota ${claseNota(p.total)}"><b>${p.total}</b><i>${esc(p.palabra || '')}</i></span>`;
+}
+
+/** Nota corta para textos y chips: «7, buena». */
+export const notaTexto = (p) => (p && p.total != null ? `${p.total}, ${p.palabra}` : '–');
+
+/** Lista del desglose de una nota (la misma que en "¿Cuándo voy?"): olas y viento. */
 export function listaFactores(p) {
   return `<ul class="list">${p.factores
-    .map((f) => `<li class="factor"><div class="entry small"><strong>${esc(f.nombre)} <span class="muted">${f.tipo === 'base' ? '(base)' : '(multiplica)'}</span></strong><span class="tabular">${f.tipo === 'base' ? num(f.puntos / 10, 1) : '× ' + num(f.mult, 2)}</span></div>
+    .map((f) => `<li class="factor"><div class="entry small"><strong>${esc(f.nombre)}</strong><span class="tabular">${num(f.puntos / 10)}</span></div>
       <span class="fitbar"><span style="width:${Math.max(2, f.puntos)}%"></span></span><span class="small muted">${esc(f.texto)}</span></li>`)
-    .join('')}</ul>`;
+    .join('')}</ul>
+    ${p.precaucion ? `<p class="small" style="color:var(--warn);font-weight:700">${esc(p.precaucion)}</p>` : ''}`;
 }
+
+/** ¿Es `q` mejor rato que `mejor`? A igual nota, gana el amanecer o el atardecer (sin mover la nota). */
+export const mejorRato = (q, t, mejor) => !mejor || q.total > mejor.total || (q.total === mejor.total && esHoraDorada(t) && !esHoraDorada(mejor.t));
 
 /** Cálculo del resumen (sin HTML), para poder probarlo. */
 export function resumenZona(z, serie, k = indiceAhora(serie), tecnica = estado.tecnica, ahora = Date.now()) {
   const h = serie[k];
-  const p = puntuar(z, serie, k, tecnica, { creencias: estado.creencias });
-  const ev = evaluar(z, h, tecnica, { esNoche: esDeNoche(ahora, z.lat, z.lon) });
-  const f = Object.fromEntries(p.factores.map((x) => [x.id, x]));
+  const p = puntuar(z, serie, k, tecnica);
+  const ev = evaluar(z, h, tecnica);
   const favor = [];
   const contra = [];
 
@@ -48,26 +60,21 @@ export function resumenZona(z, serie, k = indiceAhora(serie), tecnica = estado.t
   if (sinOla) contra.push('Sin dato de ola: mira el mar antes');
   const peligro = tormenta || p.semaforo === 'rojo' || activos.some((a) => a.nivel !== 'amarillo');
 
-  if (f.mar && !sinOla) {
-    if (f.mar.puntos >= 75) favor.push('Mar y viento a favor de la técnica');
-    else if (f.mar.puntos <= 45 && p.semaforo !== 'rojo') contra.push('Mar o viento poco adecuados para la técnica');
+  if (!sinOla) {
+    if (ev.puntos >= 75) favor.push('Olas y viento a favor de la técnica');
+    else if (ev.puntos <= 45 && p.semaforo !== 'rojo') contra.push('Olas o viento poco adecuados para la técnica');
   }
+  if (p.precaucion) contra.push(p.precaucion);
   const op = olaEnPuesto(z, h);
   if (op && h.ola >= 0.6 && op.factor <= 0.45) favor.push('La ola llega por detrás: costa protegida (estimación)');
   else if (op && h.ola >= 1 && op.factor >= 0.9) contra.push('La ola entra de frente');
   if (ev.exp === 'tierra') favor.push('Viento de tierra: costa abrigada');
   else if (ev.exp === 'mar' && h.viento >= 10) contra.push('El viento entra de cara');
-  if (f.luz) {
-    if (f.luz.mult >= 0.92) favor.push(f.luz.puntos === 100 ? 'Amanecer o atardecer' : f.luz.texto);
-    else if (f.luz.mult <= 0.6) contra.push(f.luz.texto);
-  }
-  if (f.lluvia && !TORMENTA.has(h.codigo) && (h.lluviaProb ?? 0) >= 50) contra.push(`Lluvia probable (${num(h.lluviaProb)} %)`);
-  if (f.temporada && f.temporada.puntos === 100) favor.push(f.temporada.texto);
-  if (f.creencias) {
-    if (f.creencias.mult >= 0.97) favor.push('Luna y presión a favor (creencia popular)');
-    else if (f.creencias.mult <= 0.93) contra.push('Luna y presión en contra (creencia popular)');
-  }
-  if (!ev.tieneTecnica) contra.push('Técnica poco habitual en este sitio');
+  if (esHoraDorada(h.t)) favor.push('Amanecer o atardecer');
+  if (!TORMENTA.has(h.codigo) && (h.lluviaProb ?? 0) >= 50) contra.push(`Lluvia probable (${num(h.lluviaProb)} %)`);
+  const temporada = especiesEnTemporada(h.t, tecnica);
+  if (temporada.length) favor.push(`En temporada: ${temporada.join(', ')}`);
+  contra.push(...p.etiquetas);
   if (z.sin_datos_pesca) contra.push('Sin datos de pesca del sitio');
 
   let frase;
@@ -75,16 +82,15 @@ export function resumenZona(z, serie, k = indiceAhora(serie), tecnica = estado.t
   else if (tormenta) frase = 'Peligroso: tormenta prevista';
   else if (p.semaforo === 'rojo') frase = 'Peligroso: mejor no ir';
   else if (sinOla && h.viento == null) frase = 'Sin datos del mar';
-  else if (p.total >= 7.5 && !sinOla) frase = 'Buen momento';
-  else if (p.total >= 5.5) frase = 'Aceptable';
-  else if (p.total >= 3.5) frase = 'Flojo';
+  else if (p.palabra === 'buena' && !sinOla) frase = 'Buen momento';
+  else if (p.palabra === 'buena' || p.palabra === 'regular') frase = 'Regular';
   else frase = 'Mal momento';
   if (z.sin_datos_pesca && !bloqueado && !peligro) frase = `${frase} para el mar, sin datos de pesca`;
 
   let mejor = null;
   for (let kk = k + 1; kk <= Math.min(serie.length - 1, k + 12); kk++) {
-    const q = puntuar(z, serie, kk, tecnica, { creencias: estado.creencias });
-    if (!q.bloqueo && !q.aviso && q.semaforo !== 'rojo' && (!mejor || q.total > mejor.total)) mejor = { total: q.total, t: serie[kk].t };
+    const q = puntuar(z, serie, kk, tecnica);
+    if (!q.bloqueo && !q.aviso && q.semaforo !== 'rojo' && mejorRato(q, serie[kk].t, mejor)) mejor = { total: q.total, palabra: q.palabra, t: serie[kk].t };
   }
   // Si ahora no se puede pescar o hay peligro, no se enseñan motivos a favor: solo los que están en contra.
   return { p, frase, favor: bloqueado || peligro ? [] : favor.slice(0, 3), contra: contra.slice(0, 3), mejor: prohibido ? null : mejor, sinPesca: bloqueado };
@@ -94,7 +100,7 @@ export function resumenZona(z, serie, k = indiceAhora(serie), tecnica = estado.t
 export function htmlResumen(z, serie) {
   if (!serie) return '';
   const r = resumenZona(z, serie);
-  const nota = r.sinPesca ? '<span class="nota nx">–</span>' : `<span class="nota n${nivel(r.p.total)}">${num(r.p.total, 1)}</span>`;
+  const nota = notaHtml(r.p, r.sinPesca);
   const chips = [
     ...r.favor.map((t) => `<span class="motivo a-favor">+ ${esc(t)}</span>`),
     ...r.contra.map((t) => `<span class="motivo en-contra">− ${esc(t)}</span>`),
@@ -102,10 +108,10 @@ export function htmlResumen(z, serie) {
   return `<section class="card resumen" id="resumen-zona">
     <div class="entry"><div class="stack" style="gap:2px"><span class="eyebrow">Ahora, con ${esc(TECNICAS[estado.tecnica] || estado.tecnica)}</span><h3>${esc(r.frase)}</h3></div>${nota}</div>
     ${chips ? `<div class="row motivos">${chips}</div>` : ''}
-    ${r.mejor && (r.sinPesca || r.mejor.total > r.p.total + 0.2)
-      ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(r.mejor.t)))}:00 (${num(r.mejor.total, 1)})</span>`
+    ${r.mejor && (r.sinPesca || r.mejor.total > r.p.total)
+      ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(r.mejor.t)))}:00 (${esc(notaTexto(r.mejor))})</span>`
       : r.mejor && !r.sinPesca ? '<span class="small muted">Ahora es el mejor rato de las próximas 12 horas.</span>' : ''}
-    <details><summary class="small">¿Por qué?</summary>${listaFactores(r.p)}<p class="small muted">Nota de 0 a 10: mar y viento según la técnica, multiplicados por la luz, la lluvia y la temporada. Criterio de la app; no predice capturas.</p></details>
+    <details><summary class="small">¿Por qué?</summary>${listaFactores(r.p)}<p class="small muted">${AYUDA_NOTA}</p></details>
   </section>`;
 }
 
@@ -135,10 +141,10 @@ export function planZona(z, serie, k = null, ahora = Date.now()) {
     let mejor = null;
     for (let kk = k; kk <= Math.min(serie.length - 1, k + 12); kk++) {
       if (serie[kk].t < ahora - 3.6e6) continue;
-      const q = puntuar(z, serie, kk, t, { creencias: estado.creencias });
+      const q = puntuar(z, serie, kk, t);
       if (q.bloqueo || q.aviso || q.semaforo === 'rojo') continue;
       if (avisosEn(serie[kk].t).some((a) => a.nivel !== 'amarillo')) continue;
-      if (!mejor || q.total > mejor.total) mejor = { tecnica: t, total: q.total, t: serie[kk].t };
+      if (mejorRato(q, serie[kk].t, mejor)) mejor = { tecnica: t, total: q.total, palabra: q.palabra, t: serie[kk].t };
     }
     if (mejor) opciones.push(mejor);
   }
@@ -163,7 +169,7 @@ export function htmlPlan(z, serie) {
     return `<section class="card plan"><h4>Plan para hoy</h4><p class="small">En las próximas 12 horas no hay ningún rato recomendable aquí (horario prohibido, peligro, tormenta o avisos naranjas o rojos de AEMET). Mira otra zona.</p></section>`;
   }
   const [a, b] = plan.opciones;
-  const ratoTxt = (o) => `${esc(TECNICAS[o.tecnica] || o.tecnica)} hacia las ${esc(horaCorta(new Date(o.t)))}:00 (${num(o.total, 1)})`;
+  const ratoTxt = (o) => `${esc(TECNICAS[o.tecnica] || o.tecnica)} hacia las ${esc(horaCorta(new Date(o.t)))}:00 (${esc(notaTexto(o))})`;
   return `<section class="card plan">
     <h4>Plan para hoy</h4>
     <p><strong>${ratoTxt(a)}</strong>${b ? ` <span class="muted small">· si no, ${ratoTxt(b)}</span>` : ''}</p>

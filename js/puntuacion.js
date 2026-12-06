@@ -144,10 +144,13 @@ function calcularTabla({ tecnica, zonaId }) {
   return [...dias.values()]
     .filter((d) => d.fecha >= hoy)
     .slice(0, 5)
-    .map((d) => ({
-      ...d,
-      mejor: d.celdas.filter((c) => c.total != null).sort((a, b) => b.total - a.total)[0] || null,
-    }));
+    .map((d) => ({ ...d, mejor: mejorCelda(d.celdas) }));
+}
+
+/** La mejor hora de un día: la de más nota; a igual nota, el amanecer o el atardecer antes que el resto. */
+export function mejorCelda(celdas) {
+  const dorada = (c) => (esHoraDorada(c.ms) ? 1 : 0);
+  return celdas.filter((c) => c.total != null).sort((a, b) => b.total - a.total || dorada(b) - dorada(a))[0] || null;
 }
 
 /** Las mejores zonas a una hora concreta (para el detalle y las recomendaciones). */

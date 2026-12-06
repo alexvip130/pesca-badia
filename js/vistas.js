@@ -4,7 +4,7 @@ import { tarjetaExperiencia } from './ui.js';
 import { todasExperiencias, envioDisponible } from './experiencias.js';
 import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { formularioSalida, activarSalida } from './compartir.js';
-import { htmlResumen, htmlPlan } from './resumen.js';
+import { htmlResumen, htmlPlan, notaHtml, notaTexto, listaFactores, AYUDA_NOTA, mejorRato } from './resumen.js';
 import { htmlJornada, jornadaActiva } from './jornada.js';
 import { olaEnPuesto, estadoAgua } from './estimaciones.js';
 import { favoritos, esFavorito } from './favoritos.js';
@@ -12,8 +12,7 @@ import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, flech
 import { rumbo, beaufort, NOMBRE_BEAUFORT, indiceAhora, tendenciaPresion, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION, calidadDato } from './tiempo.js';
 import { sol, luna, iconoLuna, esDeNoche } from './astro.js';
 import * as diario from './diario.js';
-import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar } from './puntuacion.js';
-import { guardar } from './ui.js';
+import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar, claseNota, esHoraDorada } from './puntuacion.js';
 import { cargarFoto, montarMedidor, pesoEstimado, identificar, iaDisponible } from './captura.js';
 
 const TECNICAS_HOY = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting'];
@@ -45,7 +44,7 @@ export function evaluacionesActuales() {
     const s = serieZona(z.id);
     if (!s) continue;
     const h = s[indiceAhora(s, t)];
-    out[z.id] = { h, ...evaluar(z, h, estado.tecnica, { esNoche: esDeNoche(t, z.lat, z.lon) }) };
+    out[z.id] = { h, ...evaluar(z, h, estado.tecnica) };
   }
   return out;
 }
@@ -229,11 +228,6 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
     estado.celdaSel = null;
     repintar('puntuacion');
   });
-  el.querySelector('#chk-creencias')?.addEventListener('change', (ev) => {
-    estado.creencias = ev.target.checked;
-    guardar('pescabadia.creencias', estado.creencias);
-    repintar('puntuacion');
-  });
   el.querySelectorAll('[data-celda]').forEach((b) =>
     b.addEventListener('click', () => {
       estado.celdaSel = Number(b.dataset.celda);
@@ -286,26 +280,28 @@ function tarjetaAhora(z, sub) {
   if (!serie) return '';
   const k = indiceAhora(serie);
   const h = serie[k];
-  const p = puntuar(z, serie, k, estado.tecnica, { creencias: estado.creencias });
+  const p = puntuar(z, serie, k, estado.tecnica);
   const restriccion = restriccionAhora(z);
   let mejor = null;
   for (let kk = k + 1; kk <= Math.min(serie.length - 1, k + 12); kk++) {
-    const q = puntuar(z, serie, kk, estado.tecnica, { creencias: estado.creencias });
-    if (!q.bloqueo && (!mejor || q.total > mejor.q.total)) mejor = { q, t: serie[kk].t };
+    const q = puntuar(z, serie, kk, estado.tecnica);
+    if (!q.bloqueo && mejorRato(q, serie[kk].t, mejor && { total: mejor.q.total, t: mejor.t })) mejor = { q, t: serie[kk].t };
   }
   const r = rumbo(h.dir);
   const prohibido = z.aviso === 'prohibido';
   return `<li class="card cerca-item">
     <div class="entry"><div class="stack" style="gap:2px"><strong>${esc(z.nombre)}</strong>
       <span class="muted small">${sub}</span></div>
-      ${prohibido || p.bloqueo ? '<span class="nota nx">–</span>' : `<span class="nota n${nivel(p.total)}">${num(p.total, 1)}</span>`}</div>
+      ${notaHtml(p, prohibido || Boolean(p.bloqueo))}</div>
     <div class="row"><span class="pill s-${p.semaforo}">${esc(TEXTO_SEMAFORO[p.semaforo])}</span>${prohibido ? '<span class="pill s-rojo">Prohibido pescar</span>' : ''}</div>
     ${restriccion && !prohibido ? `<span class="small" style="color:var(--${restriccion.nivel === 'rojo' ? 'bad' : 'warn'});font-weight:700">${esc(restriccion.texto)}</span>` : ''}
     ${z.aviso === 'puerto' ? '<span class="small" style="color:var(--warn);font-weight:700">Junto a un puerto: dentro de la instalación no se puede pescar.</span>' : ''}
     ${z.aviso === 'reserva' ? '<span class="small" style="color:var(--warn);font-weight:700">Reserva marina: mira sus normas en la ficha.</span>' : ''}
     ${z.sin_datos_pesca ? '<span class="small muted">Sin datos de pesca: solo el estado del mar.</span>' : ''}
+    ${p.precaucion && !prohibido ? `<span class="small" style="color:var(--warn);font-weight:700">${esc(p.precaucion)}</span>` : ''}
+    ${p.etiquetas.length && !prohibido ? `<span class="small muted">${esc(p.etiquetas.join(' · '))}</span>` : ''}
     <span class="small">${r ? `${esc(r.nombre)} ${num(h.viento)} kn (rachas ${num(h.racha)})` : 'Viento sin dato'}${h.ola != null ? ` · ola ${num(h.ola, 1)} m${h.periodo != null ? `, ${num(h.periodo)} s` : ''}` : ''}${h.agua != null ? ` · agua ${num(h.agua, 1)} °C` : ''}</span>
-    ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${num(mejor.q.total, 1)})</span>` : ''}
+    ${mejor && !prohibido ? `<span class="small muted">Mejor hora en las próximas 12 h: ${esc(horaCorta(new Date(mejor.t)))}:00 (${esc(notaTexto(mejor.q))})</span>` : ''}
     <div class="row"><button type="button" class="btn" data-zona="${esc(z.id)}">Ver la zona</button></div>
   </li>`;
 }
@@ -352,24 +348,22 @@ const marca = (c) => (c ? `<span class="marca ${c}" role="img" aria-label="${NOM
 // ---------- PUNTUACIÓN ----------
 const DIA_CORTO = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });
 const DIA_LARGO = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
-const nivel = (t) => (t == null ? 'x' : t >= 8.5 ? 5 : t >= 7 ? 4 : t >= 5.5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0);
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function seccionPuntuacion() {
   if (!estado.series) return `<div class="vacio">Hace falta la previsión para puntuar las horas.</div>`;
-  const tabla = tablaPuntuaciones({ tecnica: estado.tecnica, zonaId: estado.zonaPuntos || null, creencias: estado.creencias });
+  const tabla = tablaPuntuaciones({ tecnica: estado.tecnica, zonaId: estado.zonaPuntos || null });
   if (!tabla.length) return `<div class="vacio">No hay horas que puntuar.</div>`;
   const zonasSel = estado.zonas.filter((z) => z.aviso !== 'prohibido');
   let html = `<div class="row">
       <div class="field" style="flex:1 1 220px"><label for="sel-zona-puntos">Dónde</label>
         <select id="sel-zona-puntos"><option value="">La mejor zona en cada hora (sin puertos)</option>${zonasSel.map((z) => `<option value="${esc(z.id)}" ${estado.zonaPuntos === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
       </div>
-      <label class="check small" style="flex:1 1 220px"><input type="checkbox" id="chk-creencias" ${estado.creencias ? 'checked' : ''}> Contar también luna y presión (creencia popular, sin respaldo científico)</label>
     </div>
     <ul class="list">${tabla
       .map((d) => {
         const m = d.mejor;
-        return `<li class="entry small"><span><strong>${esc(capital(DIA_CORTO.format(d.ms)))}</strong></span><span>${m ? `<button type="button" class="chip hc-chip n${nivel(m.total)}" data-celda="${m.ms}">${num(m.total, 1)}</button> a las ${m.hora}:00${!estado.zonaPuntos && m.zona ? ` · ${esc(m.zona.nombre.split(' (')[0])}` : ''}` : '<span class="muted">sin horas posibles</span>'}</span></li>`;
+        return `<li class="entry small"><span><strong>${esc(capital(DIA_CORTO.format(d.ms)))}</strong></span><span>${m ? `<button type="button" class="chip hc-chip ${claseNota(m.total)}" data-celda="${m.ms}">${esc(notaTexto(m.detalle))}</button> a las ${m.hora}:00${!estado.zonaPuntos && m.zona ? ` · ${esc(m.zona.nombre.split(' (')[0])}` : ''}` : '<span class="muted">sin horas posibles</span>'}</span></li>`;
       })
       .join('')}</ul>
     <p class="muted small">De 0:00 a 23:00. Desliza la tabla a los lados para ver todas las horas; un punto gris es una hora que ya ha pasado.</p>
@@ -383,15 +377,16 @@ function seccionPuntuacion() {
               if (!c) return '<td><span class="hc pasada" title="Sin previsión para esta hora" aria-hidden="true">·</span></td>';
               if (c.pasada) return '<td><span class="hc pasada" title="Ya ha pasado" aria-hidden="true">·</span></td>';
               if (c.total == null) return `<td><button type="button" class="hc nx" data-celda="${c.ms}" title="No se puede pescar a esta hora en la zona elegida" aria-label="${hora}:00, no se puede pescar">–</button></td>`;
-              return `<td><button type="button" class="hc n${nivel(c.total)} ${estado.celdaSel === c.ms ? 'sel' : ''}" data-celda="${c.ms}" aria-label="${hora}:00, nota ${num(c.total, 1)}">${Math.round(c.total)}</button></td>`;
+              const dorada = esHoraDorada(c.ms);
+              return `<td><button type="button" class="hc ${claseNota(c.total)} ${dorada ? 'dorada' : ''} ${estado.celdaSel === c.ms ? 'sel' : ''}" data-celda="${c.ms}" aria-label="${hora}:00, nota ${esc(notaTexto(c.detalle))}${dorada ? ', amanecer o atardecer' : ''}">${c.total}${dorada ? '<span class="sol-dorado" aria-hidden="true">🌅</span>' : ''}</button></td>`;
             }).join('')}</tr>`
           )
           .join('')}</tbody>
       </table>
     </div>
-    <div class="heat-leyenda small muted" aria-hidden="true"><span>Peor</span>${[0, 1, 2, 3, 4, 5].map((n) => `<i class="n${n}"></i>`).join('')}<span>Mejor</span></div>
+    <div class="heat-leyenda small muted" aria-hidden="true"><i class="n-mala"></i><span>Mala</span><i class="n-regular"></i><span>Regular</span><i class="n-buena"></i><span>Buena</span><span>· 🌅 amanecer o atardecer</span></div>
     <div id="detalle-hora">${detalleHora(tabla)}</div>
-    <p class="muted small">Toca una hora para ver de dónde sale la nota. La base es el mar y el viento para tu técnica (0 a 10) y la multiplican la luz (de ×0,45 a pleno sol a ×1 al amanecer o atardecer), la lluvia (hasta ×0,6) y la temporada (×0,9 si no hay especies de temporada conocidas). Con tormenta o semáforo rojo la nota baja al mínimo, y las horas en que la norma no deja pescar quedan fuera. Es un criterio orientativo de la app: no predice capturas.</p>`;
+    <p class="muted small">Toca una hora para ver de dónde sale la nota. ${AYUDA_NOTA} Con tormenta baja a 1, y las horas en que la norma no deja pescar quedan fuera. 🌅 marca el amanecer y el atardecer, las horas más citadas por los pescadores; no cambia la nota.</p>`;
   return html;
 }
 
@@ -402,17 +397,16 @@ function detalleHora(tabla) {
   for (const d of tabla) celda = celda || d.celdas.find((c) => c.ms === ms);
   if (!celda || !celda.detalle) return `<div class="callout c-warn"><strong>${celda ? `${celda.hora}:00` : ''}</strong><span>${celda?.detalle?.bloqueo ? esc(celda.detalle.bloqueo) : 'No se puede pescar a esta hora en la zona elegida.'}</span></div>`;
   const p = celda.detalle;
-  const otras = !estado.zonaPuntos ? mejoresZonas(ms, estado.tecnica, { creencias: estado.creencias, limite: 5 }).filter((o) => o.z.id !== celda.zona?.id) : [];
+  const otras = !estado.zonaPuntos ? mejoresZonas(ms, estado.tecnica, { limite: 5 }).filter((o) => o.z.id !== celda.zona?.id) : [];
   return `<div class="card">
     <div class="entry"><div class="stack" style="gap:2px"><span class="eyebrow">${esc(capital(DIA_LARGO.format(ms)))} · ${celda.hora}:00</span><h3>${esc(celda.zona?.nombre || '')}</h3></div>
-      <span class="nota n${nivel(p.total)}">${num(p.total, 1)}</span></div>
+      ${notaHtml(p)}</div>
     ${p.bloqueo ? `<div class="callout c-bad"><span>${esc(p.bloqueo)}</span></div>` : ''}
     ${p.aviso ? `<div class="callout c-bad"><strong>Ojo</strong><span>${esc(p.aviso)}</span></div>` : ''}
-    <ul class="list">${p.factores
-      .map((f) => `<li class="factor"><div class="entry small"><strong>${esc(f.nombre)} <span class="muted">${f.tipo === 'base' ? '(base)' : '(multiplica)'}</span></strong><span class="tabular">${f.tipo === 'base' ? num(f.puntos / 10, 1) : '× ' + num(f.mult, 2)}</span></div>
-        <span class="fitbar"><span style="width:${Math.max(2, f.puntos)}%"></span></span><span class="small muted">${esc(f.texto)}</span></li>`)
-      .join('')}</ul>
-    ${otras.length ? `<div class="stack" style="gap:6px"><h4>Otras zonas a esa hora</h4><div class="row">${otras.map((o) => `<button type="button" class="chip" data-zona="${esc(o.z.id)}">${esc(o.z.nombre.split(' (')[0])} · ${num(o.p.total, 1)}</button>`).join('')}</div></div>` : ''}
+    ${listaFactores(p)}
+    ${p.etiquetas.length ? `<p class="small muted">${esc(p.etiquetas.join(' · '))}</p>` : ''}
+    ${esHoraDorada(ms) ? '<p class="small">🌅 Amanecer o atardecer: las horas más citadas por los pescadores (no cambia la nota).</p>' : ''}
+    ${otras.length ? `<div class="stack" style="gap:6px"><h4>Otras zonas a esa hora</h4><div class="row">${otras.map((o) => `<button type="button" class="chip" data-zona="${esc(o.z.id)}">${esc(o.z.nombre.split(' (')[0])} · ${esc(notaTexto(o.p))}</button>`).join('')}</div></div>` : ''}
     ${celda.zona ? `<button type="button" class="btn" data-zona="${esc(celda.zona.id)}">Ver la zona en el mapa</button>` : ''}
   </div>`;
 }
@@ -424,7 +418,7 @@ export function renderZona(z, { alApuntar }) {
   if (s) {
     const h = s[indiceAhora(s)];
     const filas = TECNICAS_HOY.filter((t) => !z.tecnicas?.length || z.tecnicas.includes(t))
-      .map((t) => ({ t, e: evaluar(z, h, t, { esNoche: esDeNoche(Date.now(), z.lat, z.lon) }) }));
+      .map((t) => ({ t, e: evaluar(z, h, t) }));
     const exp = filas[0]?.e.exp;
     const op = olaEnPuesto(z, h);
     const ag = estadoAgua(z, s, indiceAhora(s));
@@ -509,9 +503,6 @@ const FMT_HORA_Z = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle
 const FMT_DIA_Z = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
 const FMT_DIA_CORTO_Z = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });
 const HORAS_3D = [0, 3, 6, 9, 12, 15, 18, 21];
-function nivelNota(t) {
-  return t == null ? 'x' : t >= 8.5 ? 5 : t >= 7 ? 4 : t >= 5.5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0;
-}
 function proximosDias(z) {
   const serie = serieZona(z.id);
   if (!serie) return '';
@@ -526,7 +517,7 @@ function proximosDias(z) {
     if (!dias.has(dia) && dias.size >= 3) return;
     if (!dias.has(dia)) dias.set(dia, { t: h.t, celdas: {} });
     const pasada = h.t < ahora - 3 * 3.6e6;
-    dias.get(dia).celdas[hora] = pasada ? null : { k, h, p: puntuar(z, serie, k, estado.tecnica, { creencias: estado.creencias }) };
+    dias.get(dia).celdas[hora] = pasada ? null : { k, h, p: puntuar(z, serie, k, estado.tecnica) };
   });
   if (!dias.size) return '';
   const tecnicas = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting', 'fondo'];
@@ -537,8 +528,8 @@ function proximosDias(z) {
         if (!c) return '<td><span class="hz pasada" title="Ya ha pasado">·</span></td>';
         const bloq = z.aviso === 'prohibido' || c.p.bloqueo;
         const r = rumbo(c.h.dir);
-        return `<td><div class="hz n${bloq ? 'x' : nivelNota(c.p.total)}" title="${esc(`${hora}:00 · ${bloq ? 'no se puede pescar' : 'nota ' + num(c.p.total, 1)} · ${r ? r.nombre + ' ' : ''}${num(c.h.viento)} kn · ola ${num(c.h.ola, 1)} m`)}">
-          <b>${bloq ? '–' : Math.round(c.p.total)}</b><small>${r ? esc(r.abrev) + ' ' : ''}${num(c.h.viento)}<br>${num(c.h.ola, 1)} m</small></div></td>`;
+        return `<td><div class="hz ${claseNota(c.p.total, Boolean(bloq))}" title="${esc(`${hora}:00 · ${bloq ? 'no se puede pescar' : 'nota ' + notaTexto(c.p)} · ${r ? r.nombre + ' ' : ''}${num(c.h.viento)} kn · olas ${num(c.h.ola, 1)} m`)}">
+          <b>${bloq ? '–' : c.p.total}</b><small>${r ? esc(r.abrev) + ' ' : ''}${num(c.h.viento)}<br>${num(c.h.ola, 1)} m</small></div></td>`;
       }).join('');
       return `<tr><th scope="row">${esc(FMT_DIA_CORTO_Z.format(d.t))}</th>${celdas}</tr>`;
     })
