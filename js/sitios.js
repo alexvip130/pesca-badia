@@ -1,9 +1,9 @@
 // Guía «Elegir sitio»: qué buscar en un sitio y qué sitios van para qué especies.
 // Mezcla consejos con fuente (blog local y guías) con un recuento hecho con las zonas y especies de la app.
 import { estado, especiePorNombre } from './estado.js';
-import { esc, enlace, TECNICAS, TIPOS_ZONA } from './ui.js';
+import { esc, enlace, TECNICAS, TIPOS_ZONA, esRecomendable } from './ui.js';
 
-const BLOG = 'http://lugaresdepescamallorca.weebly.com';
+const BLOG = 'https://lugaresdepescamallorca.weebly.com';
 
 // Qué buscar al llegar. Cada consejo con su fuente.
 const PISTAS = [
@@ -59,7 +59,7 @@ export function recuentoPorTipo(zonas = estado.zonas || []) {
 
 /** Para una especie: zonas de la app donde la citan sus fuentes. */
 function zonasDeEspecie(id, zonas = estado.zonas || []) {
-  return zonas.filter((z) => z.aviso !== 'prohibido' && (z.especies || []).some((e) => especiePorNombre(e.especie)?.id === id));
+  return zonas.filter((z) => esRecomendable(z) && (z.especies || []).some((e) => especiePorNombre(e.especie)?.id === id));
 }
 
 const primeraFrase = (t) => String(t || '').split(/(?<=\.)\s/)[0];
@@ -119,7 +119,7 @@ export function pintarSitios(cuerpo, alAbrirZona) {
       <h3>Antes de elegir: normas y seguridad</h3>
       <ul class="list small">
         <li>Dentro de los puertos y sus canales no se puede pescar; en los de la Autoridad Portuaria (Palma, Alcúdia), tampoco desde muelles y diques.</li>
-        <li>En las playas, del 1 de mayo al 30 de septiembre está prohibido de 7:00 a 22:00, y siempre a menos de 100 m de bañistas.</li>
+        <li>En las playas, del 1 de mayo al 30 de septiembre está prohibido de 7:00 a 22:00 (en Santa Margalida, hasta el 31 de octubre y en Semana Santa), y siempre a menos de 100 m de bañistas.</li>
         <li>Reservas marinas y parques tienen sus reglas: en el Parque de Mondragó y en el Torrent de Pareis (sa Calobra) no se puede pescar desde la costa.</li>
         <li>En la roca, mira el mar antes de bajar, evita las bajadas largas con mal tiempo y, si vas solo, usa «Compartir mi salida».</li>
       </ul>

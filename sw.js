@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin cobertura con lo último que se haya visto.
-const VERSION = 'pescabadia-v36';
+const VERSION = 'pescabadia-v45';
 const NUCLEO = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const NUCLEO = [
   './js/tiempo.js',
   './js/astro.js',
   './js/mapa.js',
+  './js/buscador.js',
+  './js/asistente.js',
   './js/vistas.js',
   './js/guia.js',
   './js/diario.js',
@@ -26,16 +28,24 @@ const NUCLEO = [
   './js/sitios.js',
   './js/portada.js',
   './js/horas.js',
+  './js/lugar.js',
   './js/tema.js',
   './data/zonas.json',
   './data/especies.json',
   './data/normativa.json',
   './data/reservas.geojson',
+  './data/exclusion.geojson',
   './data/modalidades.json',
   './data/experiencias.json',
   './manifest.webmanifest',
   './icons/icon.svg',
   './img/profundidad.png',
+];
+// Mapa y sol: hacen falta desde la primera vez que se abre sin cobertura (mismas direcciones que en index.html).
+const EXTERNAS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
+  'https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js',
 ];
 const LIBRERIAS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const TESELAS = /^https:\/\/(tile\.openstreetmap\.org|www\.ign\.es|ows\.emodnet-bathymetry\.eu|ideib\.caib\.es|upload\.wikimedia\.org|thumb\.wikimedia\.org)\//;
@@ -48,7 +58,7 @@ self.addEventListener('install', (e) => {
       .open(VERSION)
       .then(async (c) => {
         // cache: 'reload' evita guardar copias viejas que el navegador tenga en su caché HTTP.
-        await Promise.allSettled(NUCLEO.map((u) => c.add(new Request(u, { cache: 'reload' }))));
+        await Promise.allSettled([...NUCLEO.map((u) => c.add(new Request(u, { cache: 'reload' }))), ...EXTERNAS.map((u) => c.add(u))]);
         // Fotos de especies copiadas en la app: se guardan todas para usar la guía sin cobertura.
         try {
           const r = await fetch('./data/especies.json', { cache: 'no-cache' });
@@ -121,11 +131,16 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Archivos propios: red primero (para recibir datos nuevos) y caché si no hay conexión.
+  // Con 'no-cache' se pregunta siempre al servidor: GitHub Pages deja 10 minutos de caché y, recién publicada
+  // una versión, el navegador podía mezclar archivos viejos y nuevos y dejar la app en blanco.
   if (new URL(url).origin === self.location.origin) {
     e.respondWith(
-      fetch(req)
+      fetch(req, req.mode === 'navigate' ? undefined : { cache: 'no-cache' })
         .then((r) => {
-          if (r.ok) caches.open(VERSION).then((c) => c.put(req, r.clone()));
+          if (r.ok) {
+            const copia = r.clone(); // antes de devolverla: después ya está leída y no se puede copiar
+            e.waitUntil(caches.open(VERSION).then((c) => c.put(req, copia)));
+          }
           return r;
         })
         .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html')))

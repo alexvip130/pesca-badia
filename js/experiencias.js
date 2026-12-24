@@ -1,7 +1,7 @@
 // Experiencias de pescadores locales: las curadas (en la app) y las enviadas por usuarios y aprobadas.
 import { IA_URL, ESPEJO_URL, MENSAJE_BLOQUEO } from './config.js';
 import { estado } from './estado.js';
-import { leer, guardar, esc, tarjetaExperiencia, TECNICAS, toast } from './ui.js';
+import { leer, guardar, esc, tarjetaExperiencia, TECNICAS, toast, etiquetaEstadoZona } from './ui.js';
 
 const API = IA_URL ? IA_URL.replace(/\/+$/, '') : '';
 const CLAVE_CACHE = 'pescabadia.experiencias.v1';
@@ -74,7 +74,7 @@ export function formularioHTML() {
   return `<details class="card" id="exp-enviar">
     <summary><strong>Comparte tu experiencia</strong> <span class="muted small">· se publica cuando se revisa</span></summary>
     <form id="form-exp" class="stack" style="gap:12px;margin-top:10px" autocomplete="off">
-      <div class="field"><label for="exp-zona">Zona</label><select id="exp-zona" required><option value="">Elige la zona</option>${zonas.map((z) => `<option value="${esc(z.id)}">${esc(z.nombre)}</option>`).join('')}</select></div>
+      <div class="field"><label for="exp-zona">Zona</label><select id="exp-zona" required><option value="">Elige la zona</option>${zonas.map((z) => `<option value="${esc(z.id)}">${esc(z.nombre)}${etiquetaEstadoZona(z) ? ` (${esc(etiquetaEstadoZona(z))})` : ''}</option>`).join('')}</select></div>
       <div class="field"><label for="exp-autor">Tu nombre o apodo (opcional)</label><input id="exp-autor" maxlength="40" placeholder="Pescador local"></div>
       <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:700;color:var(--ink-2)">Técnicas</legend>
         <div class="row">${tecnicas.map((t) => `<label class="chip"><input type="checkbox" name="exp-tec" value="${t}" style="margin-right:4px">${TECNICAS[t]}</label>`).join('')}</div></fieldset>

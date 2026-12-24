@@ -1,10 +1,11 @@
 // Previsión de viento y mar (Open-Meteo) y criterios de la app para ordenar zonas.
-import { leer, guardar } from './ui.js';
+import { leer, guardar, tecnicaPermitida } from './ui.js';
+import { LUGARES } from './lugar.js';
 
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
-/** Punto en el agua, en el centro de la bahía de Palma, usado como referencia general. */
-export const CENTRO = { id: '_centro', nombre: 'Bahía de Palma', lat: 39.5, lon: 2.66 };
+/** Punto en el agua, en el centro de la bahía de Palma: referencia por defecto (sol, luna y ola de reserva). */
+export const CENTRO = LUGARES[0];
 const CLAVE = 'pescabadia.tiempo.v3';
 const VIGENCIA_MS = 30 * 60 * 1000;
 
@@ -35,11 +36,11 @@ async function pedirJSON(url) {
 const comoLista = (x) => (Array.isArray(x) ? x : [x]);
 
 /**
- * Pide la previsión para el centro de la bahía y todas las zonas en una sola llamada por API.
+ * Pide la previsión para los 8 sitios de Hoy y todas las zonas en una sola llamada por API.
  * Guarda copia local para usarla sin cobertura.
  */
 export async function cargarTiempo(zonas, { forzar = false } = {}) {
-  const puntos = [CENTRO, ...zonas];
+  const puntos = [...LUGARES, ...zonas];
   const firma = puntos.map((p) => `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`).join('|');
   const cache = leer(CLAVE, null);
   if (!forzar && cache && cache.firma === firma && Date.now() - cache.ts < VIGENCIA_MS) {
@@ -57,12 +58,13 @@ export async function cargarTiempo(zonas, { forzar = false } = {}) {
     guardar(CLAVE, datos);
     return { ...datos, puntos };
   } catch (e) {
-    if (cache) return { ...cache, puntos, desdeCache: true, error: e.message };
+    // Solo si la copia es de los mismos puntos: con otros (p. ej., tras añadir zonas) cada zona recibiría el tiempo de otra.
+    if (cache && cache.firma === firma) return { ...cache, puntos, desdeCache: true, error: e.message };
     throw e;
   }
 }
 
-/** Convierte la respuesta en series horarias por punto: series[0] es el centro de la bahía. */
+/** Convierte la respuesta en series horarias por punto: series[0] es la bahía de Palma (el primer sitio). */
 export function construirSeries(datos) {
   const F = datos.forecast || [];
   const M = datos.marine || [];
@@ -198,7 +200,7 @@ export function evaluar(zona, h, tecnica) {
 
 /** La zona encaja con la técnica (si no, la app no la propone como «mejor zona» para esa técnica). */
 export const encajaTecnica = (zona, tecnica) =>
-  (!zona.tecnicas?.length || zona.tecnicas.includes(tecnica)) && !(tecnica === 'surfcasting' && zona.tipo !== 'playa');
+  (!zona.tecnicas?.length || zona.tecnicas.includes(tecnica)) && !(tecnica === 'surfcasting' && zona.tipo !== 'playa') && tecnicaPermitida(zona, tecnica);
 
 /** Calidad de un dato para la técnica: 'bien', 'regular', 'mal' o null si no hay regla. */
 // `racha`: las rachas empeoran el viento como en el semáforo (22 kn ámbar, 30 kn rojo).

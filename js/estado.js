@@ -1,5 +1,6 @@
 // Estado compartido de la app y carga de datos.
 import { plano, enTemporada } from './ui.js';
+import { LUGAR_DEFECTO, lugarPorId } from './lugar.js';
 
 export const estado = {
   zonas: [],
@@ -8,6 +9,7 @@ export const estado = {
   experiencias: [],
   normativa: null,
   reservas: null,
+  exclusion: null,
   meta: {},
   tiempo: null,
   series: null,
@@ -21,7 +23,18 @@ export const estado = {
   celdaSel: null,
   masDetalle: false,
   horaSel: null,
+  lugar: LUGAR_DEFECTO,
 };
+
+/** Sitio elegido en Hoy (objeto con id, nombre, lat y lon). */
+export const lugarActual = () => lugarPorId(estado.lugar);
+
+/** Serie horaria del sitio elegido, o null (nunca la de otro punto: mejor sin datos que datos de otro sitio). */
+export function serieLugar() {
+  if (!estado.series || !estado.tiempo) return null;
+  const i = estado.tiempo.puntos.findIndex((p) => p.id === estado.lugar);
+  return i >= 0 ? estado.series[i] || null : null;
+}
 
 async function cargarJSON(ruta, porDefecto) {
   try {
@@ -33,19 +46,27 @@ async function cargarJSON(ruta, porDefecto) {
   }
 }
 
+/** Pone en cada polígono de exclusión el nombre y la regla de su espacio (en el archivo van una sola vez). */
+export function conReglas(geo) {
+  if (!geo?.features?.length) return null;
+  return { ...geo, features: geo.features.map((f) => ({ ...f, properties: { ...f.properties, ...(geo.espacios?.[f.properties?.espacio] || {}) } })) };
+}
+
 export async function cargarDatos() {
-  const [zonas, especies, normativa, reservas, modalidades, experiencias] = await Promise.all([
+  const [zonas, especies, normativa, reservas, modalidades, experiencias, exclusion] = await Promise.all([
     cargarJSON('data/zonas.json', { zonas: [] }),
     cargarJSON('data/especies.json', { especies: [] }),
     cargarJSON('data/normativa.json', null),
     cargarJSON('data/reservas.geojson', null),
     cargarJSON('data/modalidades.json', { modalidades: [] }),
     cargarJSON('data/experiencias.json', { experiencias: [] }),
+    cargarJSON('data/exclusion.geojson', null),
   ]);
   estado.zonas = (zonas.zonas || []).filter((z) => Number.isFinite(z.lat) && Number.isFinite(z.lon));
   estado.especies = especies.especies || [];
   estado.normativa = normativa;
   estado.reservas = reservas;
+  estado.exclusion = conReglas(exclusion);
   estado.modalidades = modalidades.modalidades || [];
   estado.experiencias = experiencias.experiencias || [];
   estado.meta = { zonas: zonas.actualizado, especies: especies.actualizado, modalidades: modalidades.actualizado };

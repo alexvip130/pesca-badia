@@ -94,6 +94,10 @@ export function avisosParaZona(z) {
   return vigentes().filter((a) => tocaPunto(a, z.lat, z.lon));
 }
 
+/** ¿Hay un aviso naranja o rojo en la zona, en vigor ahora o que empiece antes de `hasta` (ms)? Con eso no se recomienda ir. */
+export const avisoGrave = (z, hasta = Date.now()) =>
+  avisosParaZona(z).some((a) => ['naranja', 'rojo'].includes(a.nivel) && !(Date.parse(a.inicio) > hasta));
+
 /** Avisos que tocan alguna zona de la app (Mallorca); los que no traen polígono también se muestran. */
 function avisosMallorca() {
   return vigentes().filter((a) => !(a.poligonos || []).length || (estado.zonas || []).some((z) => tocaPunto(a, z.lat, z.lon)));

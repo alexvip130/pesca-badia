@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-29",
+ "actualizado": "2026-12-24",
  "aviso": "Resumen de la pesca recreativa desde costa en Mallorca (aguas interiores de Baleares). Cada punto enlaza a su norma; si hay diferencias, manda la norma oficial.",
  "secciones": [
   {
@@ -211,7 +211,7 @@
      "url": ""
     },
     {
-     "texto": "Playas: prohibido pescar de 7:00 a 22:00 del 1 de mayo al 30 de septiembre. Todo el año, a menos de 100 m de bañistas.",
+     "texto": "Playas: prohibido pescar de 7:00 a 22:00 del 1 de mayo al 30 de septiembre. Todo el año, a menos de 100 m de bañistas. En las playas de Santa Margalida (Can Picafort, Son Bauló, Son Serra de Marina) la prohibición dura hasta el 31 de octubre y vale también en Semana Santa (ordenanza municipal, BOIB 94 de 21-7-2022, art. 32).",
      "etiqueta": "oficial",
      "norma": "Decreto 34/2014, art. 13.f y g",
      "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf"
@@ -1065,7 +1065,7 @@
   }
  ],
  "playas": {
-  "texto": "Del 1 de mayo al 30 de septiembre está prohibido pescar en las playas de 7:00 a 22:00. Todo el año, a menos de 100 m de bañistas.",
+  "texto": "Del 1 de mayo al 30 de septiembre está prohibido pescar en las playas de 7:00 a 22:00 (en Santa Margalida, hasta el 31 de octubre y en Semana Santa). Todo el año, a menos de 100 m de bañistas.",
   "url": "https://www.caib.es/eboibfront/eli/es-ib/d/2014/08/01/34/dof/spa/pdf",
   "etiqueta": "oficial"
  },

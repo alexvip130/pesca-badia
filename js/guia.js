@@ -1,6 +1,6 @@
 // Guía: especies, modalidades, montajes y nudos, y primeros pasos.
 import { estado, tallaDe, vedaActivaDe } from './estado.js';
-import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano, tarjetaExperiencia } from './ui.js';
+import { esc, num, enlace, badge, TECNICAS, MESES, mesActual, plano, tarjetaExperiencia, esRecomendable } from './ui.js';
 import { pintarSitios } from './sitios.js';
 import { todasExperiencias, cargarRemotas, formularioHTML, activarFormulario, moderacionHTML, activarModeracion, envioDisponible } from './experiencias.js';
 
@@ -346,7 +346,8 @@ function pintarExperiencias(cuerpo, alAbrirZona, recargar = true) {
 
 // ---------- Empezar ----------
 function pintarEmpezar(cuerpo, alAbrirZona) {
-  const faciles = estado.zonas.filter((z) => z.principiantes || z.dificultad === 'facil').slice(0, 6);
+  // Para empezar, solo zonas recomendables: nunca prohibidas, sin datos, sin contrastar ni junto a un puerto.
+  const faciles = estado.zonas.filter((z) => (z.principiantes || z.dificultad === 'facil') && esRecomendable(z)).slice(0, 6);
   cuerpo.innerHTML = `
     <article class="card">
       <h3>Tu primera salida, paso a paso</h3>
@@ -360,7 +361,7 @@ function pintarEmpezar(cuerpo, alAbrirZona) {
         <li>Llévate tu basura y los restos de sedal.</li>
       </ol>
     </article>
-    ${faciles.length ? `<article class="card"><h3>Zonas para empezar</h3><div class="row">${faciles.map((z) => `<button type="button" class="chip" data-zona="${z.id}">${esc(z.nombre)}</button>`).join('')}</div></article>` : ''}
+    ${faciles.length ? `<article class="card"><h3>Zonas para empezar</h3><p class="small muted">Solo zonas con datos y normas contrastadas, lejos de puertos. En playas, recuerda el horario de temporada de baño.</p><div class="row">${faciles.map((z) => `<button type="button" class="chip" data-zona="${z.id}">${esc(z.nombre)}</button>`).join('')}</div></article>` : ''}
     <article class="card">
       <h3>Equipo básico</h3>
       <dl class="facts">

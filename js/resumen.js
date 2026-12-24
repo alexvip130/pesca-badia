@@ -35,7 +35,7 @@ export const mejorRato = (q, t, mejor) => !mejor || q.total > mejor.total || (q.
 /** Cálculo del resumen (sin HTML), para poder probarlo. */
 export function resumenZona(z, serie, k = indiceAhora(serie), tecnica = estado.tecnica, ahora = Date.now()) {
   const h = serie[k];
-  const p = puntuar(z, serie, k, tecnica);
+  const p = puntuar(z, serie, k, tecnica, k === indiceAhora(serie, ahora) ? ahora : null);
   const ev = evaluar(z, h, tecnica);
   const favor = [];
   const contra = [];
@@ -141,7 +141,7 @@ export function planZona(z, serie, k = null, ahora = Date.now()) {
     let mejor = null;
     for (let kk = k; kk <= Math.min(serie.length - 1, k + 12); kk++) {
       if (serie[kk].t < ahora - 3.6e6) continue;
-      const q = puntuar(z, serie, kk, t);
+      const q = puntuar(z, serie, kk, t, kk === indiceAhora(serie, ahora) ? ahora : null);
       if (q.bloqueo || q.aviso || q.semaforo === 'rojo') continue;
       if (avisosEn(serie[kk].t).some((a) => a.nivel !== 'amarillo')) continue;
       if (mejorRato(q, serie[kk].t, mejor)) mejor = { tecnica: t, total: q.total, palabra: q.palabra, t: serie[kk].t };

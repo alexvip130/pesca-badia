@@ -10,7 +10,7 @@ Para instalarla, ábrela en el móvil y elige «Añadir a pantalla de inicio». 
 
 ## Qué incluye
 
-- **Mapa de zonas de pesca** en Palma y alrededores, con reservas marinas y zonas donde la pesca está prohibida claramente diferenciadas.
+- **Mapa de zonas de toda Mallorca**, con buscador y filtros, reservas marinas y zonas donde la pesca está prohibida claramente diferenciadas. Las zonas prohibidas, sin datos de pesca, con normas sin contrastar o junto a un puerto nunca se recomiendan.
 - **Previsión de viento y mar** para planificar la salida.
 - **Guía de especies** con tallas mínimas y datos útiles para identificar capturas.
 - **Normas resumidas** con enlace a la fuente oficial y fecha de revisión.
@@ -28,7 +28,7 @@ Proyecto joven, mantenido activamente por una sola persona. Las prioridades actu
 - Verificar zonas, coordenadas, accesos y normativa con fuentes contrastables.
 - Separar sin ambigüedad las zonas prohibidas o sin verificar de las recomendables.
 - Mejorar la accesibilidad y la experiencia en móvil.
-- Ampliar la cobertura más allá de la bahía de Palma de forma gradual y verificada.
+- Contrastar con pescadores locales las zonas que todavía no tienen datos de pesca.
 - Documentar mejor el proyecto para facilitar contribuciones de pescadores y desarrolladores locales.
 
 ## Ejecutar en local
@@ -61,7 +61,7 @@ Las normas están resumidas con enlace a su fuente oficial y fecha de revisión.
 - Fotos de especies: [Wikimedia Commons](https://commons.wikimedia.org). El autor y la licencia de cada foto aparecen en su ficha.
 - Normativa: BOIB, BOE, Govern de les Illes Balears y Autoridad Portuaria de Baleares (enlaces en cada punto).
 
-Revisión de datos: 27/11/2026.
+Revisión de datos: 24/12/2026.
 
 ## Licencia
 

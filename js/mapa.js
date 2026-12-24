@@ -6,6 +6,7 @@ const L = () => window.L;
 let mapa = null;
 let fondos = {};
 let capaReservas = null;
+let capaExclusion = null;
 let capaZonas = null;
 let capaBati = null;
 let capaPuertos = null;
@@ -13,6 +14,7 @@ let capaPosidonia = null;
 let marcadorYo = null;
 const marcadores = new Map();
 let activo = null;
+let ultimasZonas = null; // para repintar al cambiar el zoom (agrupación)
 
 
 const ICONOS = {
@@ -24,13 +26,13 @@ const ICONOS = {
   cala: '<svg viewBox="0 0 16 16"><path d="M1 3c3 0 3 9 7 9s4-9 7-9v12H1z" fill="currentColor"/></svg>',
 };
 
-export function iniciarMapa(el, { reservas, puertos = [], alElegirZona }) {
+export function iniciarMapa(el, { reservas, exclusion, puertos = [], alElegirZona, centro = [39.535, 2.63] }) {
   if (!L()) {
     el.innerHTML = '<div class="vacio" style="margin:16px">No se pudo cargar el mapa. Hace falta conexión la primera vez que abres la app.</div>';
     return null;
   }
-  mapa = L().map(el, { zoomControl: false, attributionControl: true, tap: true }).setView([39.535, 2.63], 11);
-  L().control.zoom({ position: 'topright' }).addTo(mapa);
+  mapa = L().map(el, { zoomControl: false, attributionControl: true, tap: true }).setView(centro, 11);
+  L().control.zoom({ position: 'bottomright' }).addTo(mapa);
   L().control.scale({ imperial: false, position: 'bottomright' }).addTo(mapa);
 
   fondos.mapa = L().tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -66,6 +68,12 @@ export function iniciarMapa(el, { reservas, puertos = [], alElegirZona }) {
       onEachFeature: (f, capa) => capa.bindPopup(popupReserva(f.properties || {}), { maxWidth: 300 }),
     }).addTo(mapa);
   }
+  if (exclusion?.features?.length) {
+    capaExclusion = L().geoJSON(exclusion, {
+      style: { color: '#c0392b', weight: 1.5, fillColor: '#c0392b', fillOpacity: 0.28 },
+      onEachFeature: (f, capa) => capa.bindPopup(popupReserva(f.properties || {}), { maxWidth: 300 }),
+    }).addTo(mapa);
+  }
   if (puertos.length) {
     capaPuertos = L().layerGroup(
       puertos.map((p) =>
@@ -76,6 +84,7 @@ export function iniciarMapa(el, { reservas, puertos = [], alElegirZona }) {
   }
   capaZonas = L().layerGroup().addTo(mapa);
   mapa.on('click', () => alElegirZona && alElegirZona(null));
+  mapa.on('zoomend', () => { if (ultimasZonas) pintarZonas(ultimasZonas.zonas, ultimasZonas.estado, ultimasZonas.alElegir); });
   return mapa;
 }
 
@@ -88,7 +97,7 @@ export function cambiarFondo(nombre) {
 
 export function verCapa(nombre, visible) {
   if (!mapa) return;
-  const capa = { reservas: capaReservas, zonas: capaZonas, bati: capaBati, puertos: capaPuertos, posidonia: capaPosidonia }[nombre];
+  const capa = { reservas: capaReservas, exclusion: capaExclusion, zonas: capaZonas, bati: capaBati, puertos: capaPuertos, posidonia: capaPosidonia }[nombre];
   if (!capa) return;
   if (visible) capa.addTo(mapa);
   else mapa.removeLayer(capa);
@@ -121,9 +130,41 @@ function popupReserva(p) {
 /** Pinta los marcadores de las zonas; `estado` da por id el color de la nota (buena, regular, mala o bloqueada). */
 export function pintarZonas(zonas, estado = {}, alElegir) {
   if (!mapa || !capaZonas) return;
+  ultimasZonas = { zonas, estado, alElegir };
   capaZonas.clearLayers();
   marcadores.clear();
-  for (const z of zonas) {
+  // Con Mallorca entera a la vista, los marcadores cercanos se agrupan en un contador;
+  // al acercar (zoom 11+) cada zona vuelve a tener su marcador. La activa nunca se agrupa.
+  let visibles = zonas;
+  if (mapa.getZoom() <= 10 && zonas.length > 1) {
+    const celdas = new Map();
+    for (const z of zonas) {
+      if (z.id === activo) continue;
+      const pt = mapa.latLngToContainerPoint([z.lat, z.lon]);
+      const clave = `${Math.floor(pt.x / 72)}:${Math.floor(pt.y / 72)}`;
+      if (!celdas.has(clave)) celdas.set(clave, []);
+      celdas.get(clave).push(z);
+    }
+    visibles = zonas.filter((z) => z.id === activo);
+    for (const grupo of celdas.values()) {
+      if (grupo.length === 1) { visibles.push(grupo[0]); continue; }
+      const lat = grupo.reduce((a, z) => a + z.lat, 0) / grupo.length;
+      const lon = grupo.reduce((a, z) => a + z.lon, 0) / grupo.length;
+      const icono = L().divIcon({
+        className: '',
+        html: `<div class="mk grupo" title="${grupo.length} zonas: toca para acercar">${grupo.length}</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+      });
+      const m = L().marker([lat, lon], { icon: icono, keyboard: true, title: `${grupo.length} zonas`, riseOnHover: true });
+      m.on('click', (ev) => {
+        L().DomEvent.stopPropagation(ev);
+        mapa.flyTo([lat, lon], Math.min(mapa.getZoom() + 2, 14), { duration: 0.6 });
+      });
+      m.addTo(capaZonas);
+    }
+  }
+  for (const z of visibles) {
     const s = estado[z.id] || '';
     const icono = L().divIcon({
       className: '',
@@ -146,9 +187,19 @@ export function marcarActivo(id, zonas, estado, alElegir) {
   pintarZonas(zonas, estado, alElegir);
 }
 
-export function centrarEn(lat, lon, zoom = 15) {
+/** Encuadra el mapa en un conjunto de zonas (los resultados de los filtros). */
+export function encuadrar(zonas) {
+  if (!mapa || !zonas.length) return;
+  if (zonas.length === 1) return centrarEn(zonas[0].lat, zonas[0].lon, 14);
+  mapa.flyToBounds(L().latLngBounds(zonas.map((z) => [z.lat, z.lon])), { padding: [40, 40], maxZoom: 14, duration: 0.6 });
+}
+
+export function centrarEn(lat, lon, zoom = 15, { conFicha = false } = {}) {
   if (!mapa) return;
-  mapa.flyTo([lat, lon], Math.max(mapa.getZoom(), zoom), { duration: 0.6 });
+  const z = Math.max(mapa.getZoom(), zoom);
+  // En el móvil la ficha tapa la mitad de abajo: el punto se deja en la franja de arriba, a la vista.
+  const baja = conFicha && window.innerWidth < 900 ? mapa.getSize().y * 0.29 : 0;
+  mapa.flyTo(mapa.unproject(mapa.project([lat, lon], z).add([0, baja]), z), z, { duration: 0.6 });
 }
 
 export function refrescarTamano() {
@@ -222,7 +273,7 @@ export function distanciaM(lat1, lon1, lat2, lon2) {
  * Comprueba un punto contra las reservas cargadas y los puertos de la lista.
  * Devuelve hechos, no permisos: la app nunca afirma "puedes pescar".
  */
-export function comprobarPunto(lat, lon, { reservas, puertos = [], zonas = [] }) {
+export function comprobarPunto(lat, lon, { reservas, exclusion, puertos = [], zonas = [] }) {
   const pt = [lon, lat];
   const dentro = [];
   const cerca = [];
@@ -237,6 +288,13 @@ export function comprobarPunto(lat, lon, { reservas, puertos = [], zonas = [] })
     if (esLinea && d <= 60) dentro.push(f.properties || {});
     else if (d <= 300) cerca.push({ ...(f.properties || {}), distancia: d });
   }
+  // Zonas de exclusión en tierra: solo la más cercana (hay cientos). A 30 m o menos, el GPS no distingue si estás dentro.
+  let exc = null;
+  for (const f of exclusion?.features || []) {
+    const d = dentroGeom(pt, f.geometry) ? 0 : distanciaBorde(pt, f.geometry);
+    if (d <= 300 && (!exc || d < exc.distancia)) exc = { ...(f.properties || {}), distancia: d };
+  }
+  if (exc) (exc.distancia <= 30 ? dentro : cerca).push({ ...exc, terrestre: true });
   const puertosCerca = puertos
     .map((p) => ({ ...p, distancia: distanciaM(lat, lon, p.lat, p.lon) }))
     .filter((p) => p.distancia <= (p.radio_m || 400) + 150)

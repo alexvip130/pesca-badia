@@ -25,6 +25,11 @@ export function borrar(id) {
   guardar(CLAVE, listar().filter((c) => c.id !== id));
 }
 
+/** Borra todo el diario de este dispositivo. No toca ninguna copia descargada. */
+export function borrarTodo() {
+  guardar(CLAVE, []);
+}
+
 /** Combina un archivo importado con lo que ya hay, sin duplicar por id. */
 export function importar(texto) {
   const datos = JSON.parse(texto);

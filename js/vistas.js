@@ -1,23 +1,34 @@
 // Vistas: Hoy, ficha de zona, comprobación GPS, Normas y Diario.
-import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable, vedasActivas } from './estado.js';
+import { estado, tallaDe, especiePorNombre, zonaPorId, tallaPorNombre, tallaAplicable, vedasActivas, lugarActual, serieLugar } from './estado.js';
 import { tarjetaExperiencia } from './ui.js';
 import { todasExperiencias, envioDisponible } from './experiencias.js';
 import { htmlAvisosHoy, htmlAvisosZona } from './avisos.js';
 import { formularioSalida, activarSalida } from './compartir.js';
 import { htmlResumen, htmlPlan, notaHtml, notaTexto, listaFactores, AYUDA_NOTA, mejorRato } from './resumen.js';
 import { htmlJornada, jornadaActiva } from './jornada.js';
-import { htmlPortada, avisoTormenta } from './portada.js';
+import { htmlPortada, avisoTormenta, textoSinZonas } from './portada.js';
+import { htmlAsistente } from './asistente.js';
 import { indiceHoraElegida, tituloHora, htmlTiraHoras, htmlMetricas } from './horas.js';
 import { olaEnPuesto, estadoAgua } from './estimaciones.js';
 import { esFavorito } from './favoritos.js';
-import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada } from './ui.js';
+import { esc, num, hora, horaCorta, fechaLarga, fechaCorta, enlace, badge, TECNICAS, TIPOS_ZONA, MESES_LARGOS, mesActual, mesDiaMadrid, plano, safeUrl, AVISOS, restriccionAhora, enTemporada, guardar, esRecomendable, legalidadAhora, etiquetaEstadoZona, estadoVerificacion } from './ui.js';
 import { rumbo, indiceAhora, evaluar, TEXTO_SEMAFORO, TEXTO_EXPOSICION } from './tiempo.js';
+import { distanciaKm, LUGARES, RADIO_KM, cercaDeLugar } from './lugar.js';
 import { sol, luna, iconoLuna } from './astro.js';
 import * as diario from './diario.js';
-import { tablaPuntuaciones, mejoresZonas, HORAS_VISIBLES, puntuar, claseNota, esHoraDorada, compararRanking } from './puntuacion.js';
+import { tablaPuntuaciones, mejoresZonas, zonasCandidatas, HORAS_VISIBLES, puntuar, claseNota, esHoraDorada } from './puntuacion.js';
 import { cargarFoto, montarMedidor, pesoEstimado, identificar, iaDisponible } from './captura.js';
 
-const TECNICAS_HOY = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting'];
+const TECNICAS_HOY = ['spinning', 'lrf', 'corcho', 'eging', 'surfcasting', 'fondo'];
+/** Una línea por técnica, para quien no conoce los nombres. */
+const AYUDA_TECNICA = {
+  spinning: 'Lanzar y recoger señuelos que imitan peces.',
+  lrf: 'Señuelos muy pequeños con caña ligera, entre rocas.',
+  corcho: 'Cebo natural colgado de un flotador, cerca de la roca.',
+  eging: 'Calamar y sepia con potera (jibionera).',
+  surfcasting: 'Lances largos desde la playa, con el cebo en el fondo.',
+  fondo: 'Cebo en el fondo con plomo, desde roca o escollera.',
+};
 
 // ---------- Utilidades de previsión ----------
 function serieZona(id) {
@@ -27,14 +38,15 @@ function serieZona(id) {
 }
 function instanteMomento() {
   const ahora = new Date();
+  const { lat, lon } = lugarActual();
   if (estado.momento === 'atardecer') {
-    const s = sol(ahora);
+    const s = sol(ahora, lat, lon);
     if (s && s.puesta > ahora) return s.puesta.getTime() - 30 * 60000;
-    const man = sol(new Date(ahora.getTime() + 864e5));
+    const man = sol(new Date(ahora.getTime() + 864e5), lat, lon);
     return man ? man.puesta.getTime() - 30 * 60000 : ahora.getTime();
   }
   if (estado.momento === 'amanecer') {
-    const s = sol(new Date(ahora.getTime() + 864e5));
+    const s = sol(new Date(ahora.getTime() + 864e5), lat, lon);
     return s ? s.salida.getTime() : ahora.getTime() + 864e5;
   }
   return ahora.getTime();
@@ -63,17 +75,21 @@ function textoCondicion(h, exp) {
 export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefrescar, alTecnica }) {
   const ahora = new Date();
   const fecha = fechaLarga(ahora);
-  const s0 = estado.series ? estado.series[0] : null;
+  const lugar = lugarActual();
+  const s0 = serieLugar();
   let html = `<div class="wrap">
-    <div class="section-head">
-      <div class="stack" style="gap:2px">
-        <span class="eyebrow">Bahía de Palma</span>
-        <h2>${esc(fecha.charAt(0).toUpperCase() + fecha.slice(1))}</h2>
+    <div class="stack" style="gap:8px">
+      <div class="hoy-cab">
+        <select id="sel-lugar" class="sel-lugar" aria-label="Parte de Mallorca">${LUGARES.map((l) => `<option value="${esc(l.id)}" ${l.id === lugar.id ? 'selected' : ''}>${esc(l.nombre)}</option>`).join('')}</select>
+        <button class="icon-btn btn-recargar" type="button" data-accion="recargar" aria-label="${estado.cargandoTiempo ? 'Cargando la previsión' : 'Actualizar la previsión'}" title="Actualizar la previsión" aria-busy="${Boolean(estado.cargandoTiempo)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <button class="btn" type="button" data-accion="recargar">${estado.cargandoTiempo ? 'Cargando…' : 'Actualizar'}</button>
+      <h2>${esc(fecha.charAt(0).toUpperCase() + fecha.slice(1))}</h2>
     </div>
+    <div class="stack" style="gap:6px">
     <div class="seg seg-scroll" role="group" aria-label="Técnica">
       ${TECNICAS_HOY.map((t) => `<button type="button" data-tecnica="${t}" aria-pressed="${estado.tecnica === t}">${TECNICAS[t]}</button>`).join('')}
+    </div>
+    ${AYUDA_TECNICA[estado.tecnica] ? `<p class="muted small" id="ayuda-tecnica">${AYUDA_TECNICA[estado.tecnica]}</p>` : ''}
     </div>
     ${htmlJornada()}
     ${htmlAvisosHoy()}
@@ -83,16 +99,16 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   if (!s0) {
     if (estado.cargandoTiempo) html += `<div class="vacio">Cargando la previsión de viento y mar…</div>`;
     else
-      html += `<div class="callout c-warn"><strong>Sin previsión</strong><span>${esc(estado.errorTiempo || 'No se pudo cargar la previsión.')} Comprueba la conexión y pulsa Actualizar.</span></div>`;
-  } else html += htmlPortada();
+      html += `<div class="callout c-warn"><strong>Sin previsión</strong><span>${esc(estado.errorTiempo || 'No se pudo cargar la previsión. Comprueba la conexión y vuelve a intentarlo.')}</span><button class="btn" type="button" data-accion="recargar">Actualizar</button></div>`;
+  } else html += htmlPortada() + htmlAsistente();
 
   // Lo demás, plegado: no se borra nada, pero no satura la portada.
-  html += `<details class="mas-detalle" ${estado.masDetalle ? 'open' : ''}><summary>Más detalle</summary><div class="stack mas-detalle-cuerpo">`;
+  html += `<details class="mas-detalle" ${estado.masDetalle ? 'open' : ''}><summary>Previsión por horas, sol y luna, y más zonas</summary><div class="stack mas-detalle-cuerpo">`;
   if (s0) {
     const k = indiceAhora(s0);
     const i = indiceHoraElegida(s0, k, estado.horaSel);
     const actualizado = new Date(estado.tiempo.ts);
-    html += `<p class="muted small">Previsión de Open-Meteo para el centro de la bahía · actualizada a las ${hora(actualizado)}${estado.tiempo.desdeCache && estado.tiempo.error ? ' · sin conexión, datos guardados' : ''}</p>
+    html += `<p class="muted small">Previsión de Open-Meteo para un punto en el mar de ${esc(lugar.nombre)} · actualizada a las ${hora(actualizado)}${estado.tiempo.desdeCache && estado.tiempo.error ? ' · sin conexión, datos guardados' : ''}. La ola sale de una celda de mar de unos 9 km: dentro de una bahía cerrada suele ser menor.</p>
     <section class="stack" id="proximas-horas">
       <div class="section-head"><h3>Próximas horas</h3><span class="muted small">Toca una hora para ver su tiempo</span></div>
       <div class="hourly" role="group" aria-label="Elige una hora">${htmlTiraHoras(s0, k, i)}</div>
@@ -106,8 +122,8 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   html += formularioSalida();
 
   // Sol y luna
-  const so = sol(ahora);
-  const lu = luna(ahora);
+  const so = sol(ahora, lugar.lat, lugar.lon);
+  const lu = luna(ahora, lugar.lat, lugar.lon);
   if (so || lu) {
     html += `<section class="card">
       <h3>Sol y luna</h3>
@@ -150,24 +166,29 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   } else {
     const ev = evaluacionesActuales();
     const cuando = new Date(instanteMomento());
-    const orden = estado.zonas
-      .filter((z) => ev[z.id] && z.aviso !== 'prohibido')
-      .map((z) => ({ z, e: ev[z.id], r: restriccionAhora(z, cuando) }))
-      .sort(compararRanking(estado.tecnica));
-    const prohibidas = estado.zonas.filter((z) => z.aviso === 'prohibido').length;
+    const cerca = estado.zonas.filter((z) => cercaDeLugar(z, lugar));
+    const orden = cerca
+      .filter((z) => ev[z.id] && esRecomendable(z))
+      .map((z) => {
+        const serie = serieZona(z.id);
+        return { z, e: ev[z.id], r: restriccionAhora(z, cuando), p: serie ? puntuar(z, serie, indiceAhora(serie, cuando.getTime()), estado.tecnica, cuando.getTime()) : null };
+      })
+      .filter(({ r, p }) => !(r && r.nivel === 'rojo') && !(p && p.bloqueo))
+      .sort((a, b) => (b.e.tieneTecnica - a.e.tieneTecnica) || (b.p?.total || 0) - (a.p?.total || 0) || (b.p?.desempate || 0) - (a.p?.desempate || 0) || a.z.nombre.localeCompare(b.z.nombre, 'es'));
+    const excluidas = cerca.filter((z) => !esRecomendable(z)).length;
     const visibles = orden.slice(0, 10);
     html += `<ol class="ranking">
       ${visibles
-        .map(({ z, e, r }, i) => `<li><button type="button" class="rank-item" data-zona="${esc(z.id)}">
+        .map(({ z, e, r, p: nota }, i) => `<li><button type="button" class="rank-item" data-zona="${esc(z.id)}">
           <span class="rank-n">${i + 1}</span>
           <span class="rank-name">${esc(z.nombre)} <span class="muted small">· ${esc(z.municipio || '')}</span></span>
           <span class="pill s-${e.semaforo}">${esc(TEXTO_SEMAFORO[e.semaforo])}</span>
-          <span class="fitbar" aria-label="Encaje ${e.puntos} de 100"><span style="width:${e.puntos}%"></span></span>
+          ${notaHtml(nota)}
           <span class="rank-why">${esc(textoCondicion(e.h, e.exp))}${e.tieneTecnica ? '' : ' · técnica poco habitual aquí'}${r ? `<br><strong style="color:var(--${r.nivel === 'rojo' ? 'bad' : 'warn'}-txt)">${esc(r.texto)}</strong>` : ''}</span>
         </button></li>`)
         .join('')}
     </ol>
-    <p class="muted small">Orden según la previsión y la orientación de cada costa. Es un criterio orientativo de la app, no oficial: mira siempre el mar antes de ponerte en la roca.${prohibidas ? ` No se incluyen ${prohibidas} zonas donde está prohibido pescar.` : ''}</p>`;
+    <p class="muted small">Zonas a ${RADIO_KM} km o menos de ${esc(lugar.nombre)}. ${AYUDA_NOTA} A igual nota desempata el encaje fino de olas y viento. Mira siempre el mar antes de ponerte en la roca.${excluidas ? ` No se incluyen ${excluidas} zonas prohibidas, sin datos, sin contrastar o junto a un puerto, ni las que a esa hora no son legales.` : ''}</p>`;
   }
   html += `</section>`;
 
@@ -183,13 +204,17 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   </section>`;
 
   html += `</div></details>`;
-  html += `<p class="disclaimer">Datos meteorológicos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Son modelos, no medidas de una boya: pueden fallar, sobre todo con tormentas de verano. La marea aquí es pequeña (10 a 30 cm) y la app no la usa. Los semáforos y el orden de zonas son criterios propios de la app.</p></div>`;
+  html += `<p class="muted small">Datos orientativos: mira siempre el mar antes de ponerte en la roca.</p>
+  <details class="disclaimer"><summary>Sobre los datos de la app</summary><p>Pesca Badia: app personal sin ánimo comercial. Datos de zonas revisados el ${esc(estado.meta?.zonas || '—')}; la información de pesca procede de pescadores y webs citadas en cada ficha y no está comprobada sobre el terreno. Datos meteorológicos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)${estado.tiempo ? `, previsión actualizada a las ${hora(new Date(estado.tiempo.ts))}` : ''}. Son modelos, no medidas de una boya: pueden fallar, sobre todo con tormentas de verano. La marea aquí es pequeña (10 a 30 cm) y la app no la usa. ${AYUDA_NOTA} Los semáforos y el orden de zonas son criterios propios de la app, no oficiales.</p></details></div>`;
   const scrolls = ['.hourly', '.seg-scroll'].map((sel) => [sel, el.querySelector(sel)?.scrollLeft || 0]);
   el.innerHTML = html;
   for (const [sel, x] of scrolls) if (x) { const n = el.querySelector(sel); if (n) n.scrollLeft = x; }
   activarSalida(el);
 
-  el.querySelector('[data-accion="recargar"]')?.addEventListener('click', alRecargar);
+  el.querySelectorAll('[data-accion="recargar"]').forEach((b) => b.addEventListener('click', alRecargar));
+  el.querySelector('#asistente')?.addEventListener('toggle', (ev) => {
+    asis().abierto = ev.target.open;
+  });
   el.querySelector('.mas-detalle')?.addEventListener('toggle', (ev) => {
     estado.masDetalle = ev.target.open;
   });
@@ -205,6 +230,13 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
       alTecnica?.();
     })
   );
+  el.querySelector('#sel-lugar')?.addEventListener('change', (ev) => {
+    estado.lugar = ev.target.value;
+    guardar('pescabadia.lugar', estado.lugar);
+    estado.celdaSel = null;
+    repintar();
+    el.querySelector('#sel-lugar')?.focus();
+  });
   el.querySelector('#sel-zona-puntos')?.addEventListener('change', (ev) => {
     estado.zonaPuntos = ev.target.value;
     estado.celdaSel = null;
@@ -218,7 +250,7 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
   );
   el.querySelectorAll('[data-hora]').forEach((b) =>
     b.addEventListener('click', () => {
-      const s = estado.series?.[0];
+      const s = serieLugar();
       if (!s) return;
       const k = indiceAhora(s);
       const t = Number(b.dataset.hora);
@@ -229,6 +261,54 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
       el.querySelectorAll('[data-hora]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.hora) === s[i].t)));
     })
   );
+  const asis = () => estado.asistente || (estado.asistente = { origenTipo: 'isla', municipio: '', tiempo: 'medio', hecho: false, posicion: null, error: null });
+  el.querySelectorAll('[data-asis-origen]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const a = asis();
+      a.origenTipo = b.dataset.asisOrigen;
+      a.error = null;
+      if (a.origenTipo !== 'posicion' || a.posicion) return repintar('asistente');
+      if (!('geolocation' in navigator)) {
+        a.error = 'Este navegador no da la ubicación: elige un municipio.';
+        a.origenTipo = 'municipio';
+        return repintar('asistente');
+      }
+      b.disabled = true;
+      b.textContent = 'Buscando…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          a.posicion = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          estado.cerca = { ...a.posicion, precision: pos.coords.accuracy, ts: Date.now() };
+          repintar('asistente');
+        },
+        () => {
+          a.error = 'Sin permiso de ubicación: elige un municipio.';
+          a.origenTipo = 'municipio';
+          repintar('asistente');
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    })
+  );
+  el.querySelector('#asis-municipio')?.addEventListener('change', (ev) => {
+    asis().municipio = ev.target.value;
+  });
+  el.querySelectorAll('[data-asis-tiempo]').forEach((b) =>
+    b.addEventListener('click', () => {
+      asis().tiempo = b.dataset.asisTiempo;
+      repintar('asistente');
+    })
+  );
+  el.querySelector('[data-asis-ver]')?.addEventListener('click', () => {
+    const a = asis();
+    if (a.origenTipo === 'municipio' && !a.municipio) {
+      a.error = 'Elige primero el municipio desde el que sales.';
+    } else {
+      a.error = null;
+      a.hecho = true;
+    }
+    repintar('asistente');
+  });
   el.querySelectorAll('[data-momento]').forEach((b) =>
     b.addEventListener('click', () => {
       estado.momento = b.dataset.momento;
@@ -263,18 +343,13 @@ export function renderHoy(el, { alRecargar, alAbrirZona, alAbrirEspecie, alRefre
 }
 
 // ---------- CERCA DE TI ----------
-function distanciaKm(a, b, c, d) {
-  const r = Math.PI / 180;
-  const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(x));
-}
 /** Tarjeta con las condiciones de ahora de una zona (Cerca de ti y Mis sitios). `sub` ya va escapado. */
 function tarjetaAhora(z, sub) {
   const serie = serieZona(z.id);
   if (!serie) return '';
   const k = indiceAhora(serie);
   const h = serie[k];
-  const p = puntuar(z, serie, k, estado.tecnica);
+  const p = puntuar(z, serie, k, estado.tecnica, Date.now());
   const restriccion = restriccionAhora(z);
   let mejor = null;
   for (let kk = k + 1; kk <= Math.min(serie.length - 1, k + 12); kk++) {
@@ -305,7 +380,7 @@ function seccionCerca() {
   const cabecera = `<div class="section-head"><h3>Cerca de ti</h3>${estado.tiempo ? `<span class="muted small">Previsión de las ${hora(new Date(estado.tiempo.ts))}</span>` : ''}</div>`;
   if (!c || c.error) {
     return `<section class="card" id="cerca">${cabecera}
-      <p class="small">Mira cómo están ahora mismo las 3 zonas más cercanas a ti: viento, ola, agua, semáforo y nota para tu técnica.</p>
+      <p class="small">Mira cómo están ahora mismo las 3 zonas recomendables más cercanas a ti (sin prohibidas, sin datos, sin contrastar ni junto a un puerto): viento, ola, agua, semáforo y nota para tu técnica.</p>
       ${c?.error ? `<div class="callout c-warn"><span>${esc(c.error)}</span></div>` : ''}
       <div class="row"><button type="button" class="btn primary" data-cerca>Ver las 3 zonas más cercanas</button></div>
       <p class="muted small">Tu ubicación se usa solo en el móvil y no se guarda.</p>
@@ -313,6 +388,7 @@ function seccionCerca() {
   }
   if (!estado.series) return `<section class="card" id="cerca">${cabecera}<div class="vacio">Hace falta la previsión para ver las condiciones.</div></section>`;
   const cercanas = estado.zonas
+    .filter((z) => esRecomendable(z) && restriccionAhora(z)?.nivel !== 'rojo')
     .map((z) => ({ z, d: distanciaKm(c.lat, c.lon, z.lat, z.lon) }))
     .sort((a, b) => a.d - b.d)
     .slice(0, 3);
@@ -339,9 +415,13 @@ function seccionPuntuacion() {
   const zonasSel = estado.zonas.filter((z) => z.aviso !== 'prohibido');
   let html = `<div class="row">
       <div class="field" style="flex:1 1 220px"><label for="sel-zona-puntos">Dónde</label>
-        <select id="sel-zona-puntos"><option value="">La mejor zona en cada hora (sin puertos)</option>${zonasSel.map((z) => `<option value="${esc(z.id)}" ${estado.zonaPuntos === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
+        <select id="sel-zona-puntos"><option value="">La mejor zona cerca de ${esc(lugarActual().nombre)} en cada hora (sin puertos)</option>${zonasSel.map((z) => `<option value="${esc(z.id)}" ${estado.zonaPuntos === z.id ? 'selected' : ''}>${esc(z.nombre)}${etiquetaEstadoZona(z) ? ` (${esc(etiquetaEstadoZona(z))})` : ''}</option>`).join('')}</select>
       </div>
-    </div>
+    </div>`;
+  // Sin zonas de la técnica cerca del sitio, la tabla diría «no se puede pescar» en todas las horas: se avisa aparte.
+  if (!estado.zonaPuntos && !zonasCandidatas(estado.tecnica, lugarActual()).length)
+    return `${html}<div class="callout c-info"><span>${esc(textoSinZonas(estado.tecnica, lugarActual()))} O elige una zona concreta en «Dónde».</span></div>`;
+  html += `
     <ul class="list">${tabla
       .map((d) => {
         const m = d.mejor;
@@ -379,7 +459,7 @@ function detalleHora(tabla) {
   for (const d of tabla) celda = celda || d.celdas.find((c) => c.ms === ms);
   if (!celda || !celda.detalle) return `<div class="callout c-warn"><strong>${celda ? `${celda.hora}:00` : ''}</strong><span>${celda?.detalle?.bloqueo ? esc(celda.detalle.bloqueo) : 'No se puede pescar a esta hora en la zona elegida.'}</span></div>`;
   const p = celda.detalle;
-  const otras = !estado.zonaPuntos ? mejoresZonas(ms, estado.tecnica, { limite: 5 }).filter((o) => o.z.id !== celda.zona?.id) : [];
+  const otras = !estado.zonaPuntos ? mejoresZonas(ms, estado.tecnica, { limite: 5, lugar: lugarActual() }).filter((o) => o.z.id !== celda.zona?.id) : [];
   return `<div class="card">
     <div class="entry"><div class="stack" style="gap:2px"><span class="eyebrow">${esc(capital(DIA_LARGO.format(ms)))} · ${celda.hora}:00</span><h3>${esc(celda.zona?.nombre || '')}</h3></div>
       ${notaHtml(p)}</div>
@@ -394,13 +474,50 @@ function detalleHora(tabla) {
 }
 
 // ---------- FICHA DE ZONA ----------
+/** Ficha de una zona prohibida: solo motivo, norma y alternativa legal cercana. Nada que parezca una recomendación. */
+function renderZonaProhibida(z) {
+  const alternativas = estado.zonas
+    .filter((x) => x.id !== z.id && esRecomendable(x) && restriccionAhora(x)?.nivel !== 'rojo')
+    .map((x) => ({ x, d: distanciaKm(z.lat, z.lon, x.lat, x.lon) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 2);
+  return `
+    <div class="stack" style="gap:6px;padding-right:40px">
+      <span class="eyebrow">${esc(TIPOS_ZONA[z.tipo] || z.tipo || 'Zona')} · ${esc(z.municipio || '')}</span>
+      <h2>${esc(z.nombre)}</h2>
+      ${z.nombre_ca && z.nombre_ca !== z.nombre ? `<span class="muted">${esc(z.nombre_ca)}</span>` : ''}
+      <div class="row"><span class="pill s-rojo">Prohibido pescar aquí</span>${badge(z.confianza)}</div>
+    </div>
+    <div class="callout c-bad"><strong>Prohibido pescar aquí</strong>
+      <span>${esc(z.restricciones || 'En este sitio no está permitida la pesca recreativa desde costa.')}</span>
+      ${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma oficial') : ''}
+      ${estado.meta?.zonas ? `<span class="small muted">Datos revisados el ${esc(estado.meta.zonas)}. Si hay diferencias, manda la norma oficial y la señalización del lugar.</span>` : ''}
+    </div>
+    ${htmlAvisosZona(z)}
+    ${alternativas.length ? `<section class="card stack" style="gap:8px"><h3>Alternativas cercanas donde sí se puede</h3>
+      <div class="row">${alternativas.map(({ x, d }) => `<button type="button" class="chip" data-zona="${esc(x.id)}">${esc(x.nombre.split(' (')[0])} · ${num(d, d < 10 ? 1 : 0)} km</button>`).join('')}</div>
+      <p class="small muted">Zonas recomendables y legales ahora según los datos de la app. Revisa su ficha antes de ir.</p></section>` : ''}
+    <div class="row"><button type="button" class="btn" data-copiar-enlace="${esc(z.id)}">Copiar enlace de esta zona</button></div>
+    <p class="disclaimer">Esta zona se muestra en el mapa solo para que sepas que aquí no se puede pescar. La app no la recomienda ni la puntúa.</p>`;
+}
+
+/** ¿Se puede pescar ahora? La respuesta a la vista y, plegadas, las normas completas del sitio. */
+function htmlLegalidad(z) {
+  const l = legalidadAhora(z);
+  const clase = l.nivel === 'legal' ? 'c-ok' : l.nivel === 'no-ahora' ? 'c-bad' : 'c-warn';
+  const titulo = (AVISOS[z.aviso] || [, 'Normas de este sitio'])[1];
+  return `<div class="callout ${clase}"><strong>¿Se puede pescar ahora?</strong><span>${esc(l.texto)}</span>
+    ${z.restricciones ? `<details class="normas-sitio"><summary>${esc(titulo)}: ver sus normas</summary><span>${esc(z.restricciones)}</span> ${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</details>` : ''}</div>`;
+}
+
 export function renderZona(z, { alApuntar }) {
+  if (z.aviso === 'prohibido') return renderZonaProhibida(z);
   const s = serieZona(z.id);
   let ahoraHtml = '';
   if (s) {
     const h = s[indiceAhora(s)];
     const filas = TECNICAS_HOY.filter((t) => !z.tecnicas?.length || z.tecnicas.includes(t))
-      .map((t) => ({ t, e: evaluar(z, h, t) }));
+      .map((t) => ({ t, e: evaluar(z, h, t), p: puntuar(z, s, indiceAhora(s), t, Date.now()) }));
     const exp = filas[0]?.e.exp;
     const op = olaEnPuesto(z, h);
     const ag = estadoAgua(z, s, indiceAhora(s));
@@ -411,7 +528,8 @@ export function renderZona(z, { alApuntar }) {
       ${exp ? `<p class="muted small">El viento le entra ${esc(TEXTO_EXPOSICION[exp])}.</p>` : ''}
       ${op ? `<p class="small"><strong>Ola en el puesto ≈ ${num(op.altura, 1)} m</strong> <span class="muted">(estimación; en mar abierto ${num(h.ola, 1)} m${ro ? ` del ${esc(ro.nombre)}` : ''}, ${op.dif <= 45 ? 'le entra de frente' : op.dif >= 120 ? 'le llega por detrás: costa protegida' : 'le entra de lado'})</span></p>` : ''}
       ${ag ? `<p class="small"><strong>Agua ${ag.estado === 'clara' ? 'probablemente clara' : ag.estado === 'tomada' ? 'probablemente tomada' : 'algo tomada'}</strong> <span class="muted">(estimación: ${num(ag.lluvia, 0)} mm de lluvia${ag.olaMax != null ? ` y ola de hasta ${num(ag.olaMax, 1)} m en el puesto` : ''} en las últimas 24 h)</span></p>` : ''}
-      <div class="row">${filas.map(({ t, e }) => `<span class="pill s-${e.semaforo}" title="${esc(TEXTO_SEMAFORO[e.semaforo])}">${TECNICAS[t]} ${e.puntos}</span>`).join('')}</div>
+      <div class="row">${filas.map(({ t, e, p: nota }) => `<span class="pill s-${e.semaforo}" title="${esc(TEXTO_SEMAFORO[e.semaforo])}">${TECNICAS[t]} ${nota.bloqueo ? '–' : `${nota.total}/10`}</span>`).join('')}</div>
+      <p class="small muted">${AYUDA_NOTA}</p>
     </div>`;
   }
   const r = z.mira != null ? rumbo(z.mira) : null;
@@ -421,10 +539,13 @@ export function renderZona(z, { alApuntar }) {
       const t = (ficha && tallaDe(ficha)) || tallaPorNombre(e.especie);
       const ta = tallaAplicable(t, Boolean(z.en_reserva));
       const etiqueta = ta ? `mín. ${num(ta.cm)} cm${ta.reserva ? ' (reserva)' : ''}` : t && t.texto ? t.texto : '';
-      return `<li class="entry"><span><strong>${esc(e.especie)}</strong>${e.epoca ? ` <span class="muted small">· ${esc(e.epoca)}</span>` : ''}</span><span class="talla" style="font-size:.95rem">${esc(etiqueta)}</span></li>`;
+      const meses = ficha?.meses?.length ? `mejores meses: ${ficha.meses.map((m) => MESES_LARGOS[m - 1]).join(', ')}` : '';
+      return `<li class="entry"><span><strong>${esc(e.especie)}</strong>${e.epoca ? ` <span class="muted small">· ${esc(e.epoca)}</span>` : ''}${meses ? ` <span class="muted small">· ${esc(meses)}</span>` : ''}</span><span class="talla" style="font-size:.95rem">${esc(etiqueta)}</span></li>`;
     })
     .join('');
-  const fuentes = (z.fuentes || []).map((f) => `<span>${enlace(f.url)}${f.resumen ? ` — ${esc(f.resumen)}` : ''}</span>`).join('');
+  const fuentes = (z.fuentes || [])
+    .map((f) => (typeof f === 'string' ? `<span>${enlace(f)}</span>` : `<span>${enlace(f.url)}${f.resumen ? ` — ${esc(f.resumen)}` : ''}</span>`))
+    .join('');
   const como = `https://www.google.com/maps/dir/?api=1&destination=${z.lat},${z.lon}`;
   const activa = ['ahora', 'dias', 'zona'].includes(estado.fichaTab) ? estado.fichaTab : 'ahora';
   const PESTANAS_FICHA = [['ahora', 'Ahora'], ['dias', 'Próximos días'], ['zona', 'La zona']];
@@ -437,12 +558,13 @@ export function renderZona(z, { alApuntar }) {
       <span class="eyebrow">${esc(TIPOS_ZONA[z.tipo] || z.tipo || 'Zona')} · ${esc(z.municipio || '')}</span>
       <h2>${esc(z.nombre)}</h2>
       ${z.nombre_ca && z.nombre_ca !== z.nombre ? `<span class="muted">${esc(z.nombre_ca)}</span>` : ''}
-      <div class="row">${badge(z.confianza)}${(z.tecnicas || []).map((t) => `<span class="chip tec">${esc(TECNICAS[t] || t)}</span>`).join('')}</div>
+      <div class="row">${badge(z.confianza)}${(z.tecnicas || []).map((t) => z.aviso !== 'prohibido' && TECNICAS_HOY.includes(t)
+        ? `<button type="button" class="chip tec" data-tec-aqui="${t}" aria-pressed="${estado.tecnica === t}" title="Ver la nota con ${esc(TECNICAS[t])}">${esc(TECNICAS[t])}</button>`
+        : `<span class="chip tec">${esc(TECNICAS[t] || t)}</span>`).join('')}</div>
       <div class="row"><button type="button" class="btn fav" data-fav="${esc(z.id)}" aria-pressed="${esFavorito(z.id)}">${esFavorito(z.id) ? '★ En Mis sitios' : '☆ Guardar en Mis sitios'}</button></div>
     </div>
     ${z.sin_datos_pesca && z.aviso !== 'prohibido' ? `<div class="callout c-info"><strong>Todavía sin datos de pesca</strong><span>No hemos encontrado información fiable de pesca en este sitio. Te mostramos el mar, el viento y una nota general por técnica, pero la app no lo recomienda.${envioDisponible() ? ' Si pescas aquí, cuéntalo y ayudarás a completarlo.' : ''}</span></div>` : ''}
-    ${(() => { const r = restriccionAhora(z); return r && z.aviso !== 'prohibido' ? `<div class="callout ${r.nivel === 'rojo' ? 'c-bad' : 'c-warn'}"><strong>Ahora mismo</strong><span>${esc(r.texto)}</span></div>` : ''; })()}
-    ${z.restricciones ? `<div class="callout ${(AVISOS[z.aviso] || ['c-warn'])[0]}"><strong>${esc((AVISOS[z.aviso] || [, 'Ojo con las normas'])[1])}</strong><span>${esc(z.restricciones)}</span>${z.restricciones_url ? enlace(z.restricciones_url, 'Ver norma') : ''}</div>` : ''}
+    ${htmlLegalidad(z)}
     ${htmlAvisosZona(z)}
     ${z.peligros ? `<div class="callout c-warn"><strong>Peligros</strong><span>${esc(z.peligros)}</span></div>` : ''}
     ${htmlJornada({ enZona: z.id })}
@@ -450,22 +572,30 @@ export function renderZona(z, { alApuntar }) {
     ${panel('ahora', `${htmlResumen(z, s)}${htmlPlan(z, s)}${ahoraHtml}${especies ? `<section class="stack"><h4>Especies citadas y tallas mínimas</h4><ul class="list">${especies}</ul>${z.en_reserva ? `<p class="small muted">Zona de reserva marina: se muestran sus tallas, que son mayores, y varias especies tienen cupo de 1 al día.</p>` : ''}</section>` : ''}`)}
     ${panel('dias', proximosDias(z) || '<div class="vacio">Hace falta la previsión para ver los próximos días.</div>')}
     ${panel('zona', `<dl class="facts">
+      <dt>Municipio</dt><dd>${esc(z.municipio || '—')}</dd>
+      <dt>Coordenadas</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=${z.lat},${z.lon}" target="_blank" rel="noopener">${num(z.lat, 5)}, ${num(z.lon, 5)}</a>${z.coord_fuente ? ` <span class="muted small">(${esc(z.coord_fuente)})</span>` : ''}</dd>
+      <dt>Tipo de costa</dt><dd>${esc(TIPOS_ZONA[z.tipo] || z.tipo || '—')}</dd>
+      <dt>Dificultad</dt><dd>${esc({ facil: 'Fácil', media: 'Media', dificil: 'Difícil' }[z.dificultad] || z.dificultad || '—')}${z.principiantes ? ' · apta para principiantes' : ''}</dd>
+      <dt>Verificación</dt><dd>${esc(estadoVerificacion(z))} ${badge(z.confianza)}${estado.meta?.zonas ? ` <span class="muted small">Datos de zonas revisados el ${esc(estado.meta.zonas)}.</span>` : ''}</dd>
+      ${(z.tecnicas || []).length ? `<dt>Técnicas</dt><dd>${esc(z.tecnicas.map((t) => TECNICAS[t] || t).join(', '))}</dd>` : ''}
       ${z.fondo ? `<dt>Fondo</dt><dd>${esc(z.fondo)}</dd>` : ''}
       ${z.profundidad ? `<dt>Profundidad</dt><dd>${esc(z.profundidad)}</dd>` : ''}
-      ${r ? `<dt>Orientación</dt><dd>Mira al ${esc(r.nombre)} (${esc(r.abrev)}). Le entra mar con vientos de ese lado; con viento de tierra queda más abrigada. <span class="muted small">${z.mira_fuente === 'medida' ? 'Calculada con el relieve del fondo (EMODnet).' : ''}</span> ${badge('inferencia')}</dd>` : ''}
+      ${r ? `<dt>Orientación</dt><dd>Mira al ${esc(r.nombre)} (${esc(r.abrev)}). Le entra mar con vientos de ese lado; con viento de tierra queda más abrigada. <span class="muted small">${z.mira_fuente === 'medida' ? 'Calculada con el relieve del fondo (EMODnet).' : 'Orientación estimada.'}</span> ${badge('inferencia')}</dd>` : ''}
       ${medidasZona(z)}
       ${z.condiciones ? `<dt>Mejor con</dt><dd>${esc(z.condiciones)}</dd>` : ''}
-      ${z.acceso ? `<dt>Acceso</dt><dd>${esc(z.acceso)}</dd>` : ''}
+      ${z.acceso ? `<dt>Acceso</dt><dd>${esc(z.acceso)}</dd>` : '<dt>Acceso</dt><dd>Sin documentar todavía.</dd>'}
+      ${z.restricciones ? `<dt>Restricciones</dt><dd>${esc(z.restricciones)}${z.restricciones_url ? ` ${enlace(z.restricciones_url, 'Ver norma oficial')}` : ''}</dd>` : ''}
     </dl>
     ${experiencias.length ? `<section class="stack"><h4>Experiencias de pescadores locales</h4>${experiencias.map((x) => tarjetaExperiencia(x)).join('')}</section>` : ''}
     ${z.notas ? `<p class="muted small">${esc(z.notas)}</p>` : ''}
     ${fuentes || z.fuente_usuario ? `<section class="sources"><h4>Fuentes</h4>${z.fuente_usuario ? `<span>${esc(z.fuente_usuario)}</span>` : ''}${fuentes}</section>` : ''}
-    <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno.</p>`)}
+    <p class="disclaimer">La información de pesca de cada zona sale de pescadores y webs citadas; no está comprobada sobre el terreno. Si hay diferencias, manda la norma oficial y la señalización del lugar.</p>`)}
     <div class="row">
       <a class="btn primary" href="${esc(como)}" target="_blank" rel="noopener">Cómo llegar</a>
       ${z.aviso === 'prohibido' || pescandoAqui || restriccionAhora(z)?.nivel === 'rojo' ? '' : `<button class="btn" type="button" data-jornada-empezar="${esc(z.id)}">Pescar aquí</button>`}
       <button class="btn" type="button" data-apuntar="${esc(z.id)}">Apuntar captura aquí</button>
       ${envioDisponible() ? `<button class="btn" type="button" data-compartir="${esc(z.id)}">Contar mi experiencia</button>` : ''}
+      <button type="button" class="btn" data-copiar-enlace="${esc(z.id)}">Copiar enlace</button>
     </div>
     ${formularioSalida(z.id)}`;
 }
@@ -533,19 +663,19 @@ export function renderAqui(res, { lat, lon, precision }) {
     <span class="muted small tabular">${num(lat, 5)}, ${num(lon, 5)} · precisión ±${num(precision)} m</span></div>`);
   if (res.dentro.length) {
     for (const p of res.dentro)
-      partes.push(`<div class="callout ${/^PERMITIDA/i.test(p.reglas_costa || '') ? 'c-info' : /^PROHIBID/i.test(p.reglas_costa || '') ? 'c-bad' : 'c-warn'}"><strong>Estás en ${esc(p.nombre || p.reserva || 'una reserva marina')}</strong>
+      partes.push(`<div class="callout ${/^PERMITIDA/i.test(p.reglas_costa || '') ? 'c-info' : /^PROHIBID/i.test(p.reglas_costa || '') ? 'c-bad' : 'c-warn'}"><strong>${p.terrestre && p.distancia > 0 ? 'Estás al lado de' : 'Estás en'} ${esc(p.nombre || p.reserva || 'una reserva marina')}</strong>
         ${p.tipo_zona ? `<span>${esc(p.tipo_zona)}</span>` : ''}
         ${p.reglas_costa ? `<span>${esc(p.reglas_costa)}</span>` : ''}
         ${safeUrl(p.fuente_url) ? enlace(p.fuente_url, 'Ver norma oficial') : ''}</div>`);
   }
   for (const p of res.cerca)
     partes.push(`<div class="callout c-warn"><strong>A ${num(p.distancia)} m de ${esc(p.reserva || p.nombre || 'una reserva marina')}</strong>
-      <span>Si lanzas hacia dentro de su límite, se aplican sus normas.</span>
+      <span>${p.terrestre ? 'No entres a pescar en ella: mira su límite en el mapa, en rojo.' : 'Si lanzas hacia dentro de su límite, se aplican sus normas.'}</span>
       ${p.reglas_costa ? `<span>${esc(p.reglas_costa)}</span>` : ''}</div>`);
   for (const p of res.puertosCerca)
     partes.push(`<div class="callout c-warn"><strong>Cerca de ${esc(p.nombre)}</strong><span>${esc(p.regla || 'Zona portuaria: revisa las normas del puerto.')}</span>${p.url ? enlace(p.url, 'Ver norma') : ''}</div>`);
   if (!res.dentro.length && !res.cerca.length && !res.puertosCerca.length)
-    partes.push(`<div class="callout c-ok"><strong>No estás dentro de ninguna reserva marina de la app</strong><span>Ni cerca de los puertos que tiene registrados. Eso no garantiza que esté permitido: revisa las normas generales (tallas, playas en temporada de baño, señales del lugar).</span></div>`);
+    partes.push(`<div class="callout c-ok"><strong>No estás dentro de ninguna zona protegida de la app</strong><span>Ni cerca de los puertos que tiene registrados. Eso no garantiza que esté permitido: revisa las normas generales (tallas, playas en temporada de baño, señales del lugar).</span></div>`);
   const playas = estado.normativa?.playas;
   if (playas?.texto) partes.push(`<div class="callout c-info"><strong>Playas</strong><span>${esc(playas.texto)}</span>${playas.url ? enlace(playas.url, 'Ver norma') : ''}</div>`);
   if (res.zonaCercana) {
@@ -577,17 +707,17 @@ export function renderNormas(el) {
   if ((N.tallas || []).length) {
     html += `<section class="stack"><h3>Tallas mínimas</h3>
       <input type="search" id="buscar-talla" placeholder="Buscar especie (dorada, llobarro, raor…)" aria-label="Buscar especie en tallas mínimas">
-      <div class="table-wrap"><table><thead><tr><th>Especie</th><th>Talla</th><th>Norma</th></tr></thead><tbody id="tabla-tallas">
+      <div class="table-wrap"><table><thead><tr><th>Especie</th><th>Talla</th></tr></thead><tbody id="tabla-tallas">
       ${N.tallas
-        .map((t) => `<tr data-buscar="${esc(plano(`${t.especie} ${t.nombre_ca || ''} ${t.cientifico || ''}`))}"><td><strong>${esc(t.especie)}</strong>${t.nombre_ca ? ` <span class="muted small">(${esc(t.nombre_ca)})</span>` : ''}<br><em class="muted small">${esc(t.cientifico || '')}</em>${t.nota ? `<br><span class="small">${esc(t.nota)}</span>` : ''}</td><td class="num">${t.talla_cm != null ? `${num(t.talla_cm)} cm` : esc(t.texto || '–')}</td><td class="small">${badge(t.etiqueta)}<br>${enlace(t.url, t.norma || 'Norma')}</td></tr>`)
+        .map((t) => `<tr data-buscar="${esc(plano(`${t.especie} ${t.nombre_ca || ''} ${t.cientifico || ''}`))}"><td><strong>${esc(t.especie)}</strong>${t.nombre_ca ? ` <span class="muted small">(${esc(t.nombre_ca)})</span>` : ''}<br><em class="muted small">${esc(t.cientifico || '')}</em>${t.nota ? `<br><span class="small">${esc(t.nota)}</span>` : ''}<br><span class="small">${enlace(t.url, t.norma || 'Norma')}</span> ${badge(t.etiqueta)}</td><td class="num">${t.talla_cm != null ? `${num(t.talla_cm)} cm` : esc(t.texto || '–')}</td></tr>`)
         .join('')}
-      </tbody></table></div></section>`;
+      </tbody></table></div><p class="muted small" id="tallas-vacio" hidden>Esa especie no está en la tabla. Mira su ficha en la Guía.</p></section>`;
   }
 
   for (const sec of N.secciones || []) {
-    html += `<section class="card"><h3>${esc(sec.titulo)}</h3><ul class="list">
+    html += `<details class="card plegable"><summary><h3>${esc(sec.titulo)}</h3></summary><ul class="list">
       ${(sec.puntos || []).map((p) => `<li class="stack" style="gap:2px"><span>${esc(p.texto)}</span><span class="small muted">${badge(p.etiqueta)} ${p.url || p.norma ? enlace(p.url, p.norma || 'Fuente') : ''}</span></li>`).join('')}
-    </ul></section>`;
+    </ul></details>`;
   }
 
   const res = estado.reservas?.features || [];
@@ -599,24 +729,25 @@ export function renderNormas(el) {
       if (!porReserva.has(k)) porReserva.set(k, []);
       porReserva.get(k).push(p);
     }
-    html += `<section class="card"><h3>Reservas marinas en la zona</h3><ul class="list">
+    html += `<details class="card plegable"><summary><h3>Reservas marinas, una a una</h3></summary><ul class="list">
       ${[...porReserva.entries()].map(([nombre, zonas]) => `<li class="stack" style="gap:4px"><strong>${esc(nombre)}</strong>
         ${zonas.map((p) => `<span class="small">${p.tipo_zona ? `<strong>${esc(p.tipo_zona)}:</strong> ` : ''}${esc(p.reglas_costa || '')}</span>`).join('')}
         <span class="small muted">${esc(zonas[0].norma || '')} ${safeUrl(zonas[0].fuente_url) ? enlace(zonas[0].fuente_url, 'Ver norma') : ''}</span></li>`).join('')}
-    </ul><p class="muted small">Los límites se ven en el mapa (capa Reservas).</p></section>`;
+    </ul><p class="muted small">Los límites se ven en el mapa (Capas → Zonas protegidas).</p></details>`;
   }
   html += `<p class="disclaimer">Las normas cambian. Esta app recoge lo publicado hasta la fecha de revisión y enlaza siempre a la fuente. Ante la duda, consulta a la Direcció General de Pesca del Govern balear.</p></div>`;
   el.innerHTML = html;
   const buscar = el.querySelector('#buscar-talla');
   buscar?.addEventListener('input', () => {
     const q = plano(buscar.value);
-    el.querySelectorAll('#tabla-tallas tr').forEach((tr) => (tr.hidden = q && !tr.dataset.buscar.includes(q)));
+    el.querySelectorAll('#tabla-tallas tr').forEach((tr) => (tr.hidden = Boolean(q) && !tr.dataset.buscar.includes(q)));
+    el.querySelector('#tallas-vacio').hidden = Boolean(el.querySelector('#tabla-tallas tr:not([hidden])'));
   });
 }
 
 // ---------- DIARIO ----------
 function condicionesAhora(zonaId) {
-  const s = (zonaId && serieZona(zonaId)) || (estado.series && estado.series[0]);
+  const s = (zonaId && serieZona(zonaId)) || serieLugar();
   const lu = luna(new Date());
   const c = {};
   if (s) {
@@ -631,24 +762,16 @@ function condicionesAhora(zonaId) {
 // Especies que hay que declarar en PescaREC desde costa (normativa.json, sección «pescarec»).
 const PESCAREC = new Set(['llobarro', 'llampuga', 'llenguado']);
 export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {}) {
+  zonaPreseleccionada = zonaPreseleccionada || jornadaActiva()?.zona || null; // si está pescando, su zona ya sale puesta
   const lista = diario.listar();
   const st = diario.estadisticas(lista);
   const ahoraLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  const opcionesZona = estado.zonas.map((z) => `<option value="${esc(z.id)}" ${zonaPreseleccionada === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('');
+  const opcionesZona = estado.zonas.map((z) => `<option value="${esc(z.id)}" ${zonaPreseleccionada === z.id ? 'selected' : ''}>${esc(z.nombre)}${etiquetaEstadoZona(z) ? ` (${esc(etiquetaEstadoZona(z))})` : ''}</option>`).join('');
   const listaEspecies = estado.especies.map((e) => `<option value="${esc(e.nombre)}"></option>`).join('');
   el.innerHTML = `<div class="wrap">
     <div class="stack" style="gap:4px"><span class="eyebrow">Solo en este móvil</span><h2>Diario de capturas</h2></div>
     <form class="card" id="form-captura" autocomplete="off">
       <h3>Nueva captura</h3>
-      <div class="form-grid">
-        <div class="field"><label for="c-especie">Especie</label><input id="c-especie" name="especie" list="dl-especies" required placeholder="Dorada, llobarro…"></div>
-        <div class="field"><label for="c-talla">Talla (cm)</label><input id="c-talla" name="talla" type="number" inputmode="decimal" min="0" step="0.5"></div>
-        <div class="field"><label for="c-peso">Peso (g)</label><input id="c-peso" name="peso" type="number" inputmode="numeric" min="0" step="10"></div>
-        <div class="field"><label for="c-fecha">Fecha y hora</label><input id="c-fecha" name="fecha" type="datetime-local" value="${ahoraLocal}"></div>
-        <div class="field"><label for="c-zona">Zona</label><select id="c-zona" name="zona"><option value="">Otra / sin zona</option>${opcionesZona}</select></div>
-        <div class="field"><label for="c-tecnica">Técnica</label><select id="c-tecnica" name="tecnica"><option value="">–</option>${Object.entries(TECNICAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
-        <div class="field"><label for="c-senuelo">Señuelo o cebo</label><input id="c-senuelo" name="senuelo" placeholder="Vinilo 2&quot; en jig 2 g, gamba…"></div>
-      </div>
       <div class="stack" style="gap:8px">
         <div class="row">
           <label class="btn" for="c-foto">Hacer o elegir foto</label>
@@ -658,9 +781,22 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
         <div id="panel-ia" class="card" hidden aria-live="polite"></div>
         <div id="panel-medir" class="card" hidden></div>
       </div>
-      <div class="field"><label for="c-notas">Notas</label><textarea id="c-notas" name="notas" placeholder="Qué funcionó, a qué hora picó, dónde exactamente…"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="c-especie">Especie</label><input id="c-especie" name="especie" list="dl-especies" required placeholder="Dorada, llobarro…"></div>
+        <div class="field"><label for="c-talla">Talla (cm)</label><input id="c-talla" name="talla" type="number" inputmode="decimal" min="0" step="0.5"></div>
+        <div class="field"><label for="c-zona">Zona</label><select id="c-zona" name="zona"><option value="">Otra / sin zona</option>${opcionesZona}</select></div>
+      </div>
       <label class="check"><input type="checkbox" id="c-suelta" name="suelta"> La devolví al agua</label>
       <div id="aviso-talla" role="status"></div>
+      <details class="plegable" id="mas-datos"><summary>Más datos (opcional): técnica, señuelo, peso, fecha y notas</summary>
+      <div class="form-grid">
+        <div class="field"><label for="c-tecnica">Técnica</label><select id="c-tecnica" name="tecnica"><option value="">–</option>${Object.entries(TECNICAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+        <div class="field"><label for="c-senuelo">Señuelo o cebo</label><input id="c-senuelo" name="senuelo" placeholder="Vinilo 2&quot; en jig 2 g, gamba…"></div>
+        <div class="field"><label for="c-peso">Peso (g)</label><input id="c-peso" name="peso" type="number" inputmode="numeric" min="0" step="10"></div>
+        <div class="field"><label for="c-fecha">Fecha y hora</label><input id="c-fecha" name="fecha" type="datetime-local" value="${ahoraLocal}"></div>
+      </div>
+      <div class="field"><label for="c-notas">Notas</label><textarea id="c-notas" name="notas" placeholder="Qué funcionó, a qué hora picó, dónde exactamente…"></textarea></div>
+      </details>
       <p class="muted small">Al guardar se apuntan solas las condiciones de ese momento: viento, ola, agua, presión y luna.</p>
       <datalist id="dl-especies">${listaEspecies}</datalist>
       <div class="row"><button class="btn primary" type="submit">Guardar captura</button></div>
@@ -687,7 +823,7 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
             return `<li class="card" style="gap:6px">
               ${c.foto && /^data:image\/jpeg;base64,/.test(c.foto) ? `<img class="cap-foto" src="${c.foto}" alt="Foto de la captura">` : ''}
               <div class="entry"><strong>${esc(c.especie)}${c.talla ? ` · ${num(c.talla, 1)} cm` : ''}${c.peso ? ` · ${c.peso_estimado ? '≈ ' : ''}${num(c.peso)} g` : ''}</strong>
-              <span class="muted small tabular">${esc(fechaCorta(new Date(c.fecha)))} ${hora(new Date(c.fecha))}</span></div>
+              <span class="muted small tabular">${Number.isFinite(Number(c.fecha)) && c.fecha ? `${esc(fechaCorta(new Date(c.fecha)))} ${hora(new Date(c.fecha))}` : 'sin fecha'}</span></div>
               <span class="small">${esc([z?.nombre || c.zona, TECNICAS[c.tecnica] || c.tecnica, c.senuelo].filter(Boolean).join(' · '))}${c.suelta ? ' · devuelta' : ''}</span>
               ${cond ? `<span class="small muted">${esc([cond.viento_nombre && `${cond.viento_nombre} ${num(cond.viento)} kn`, cond.ola != null && `ola ${num(cond.ola, 1)} m`, cond.agua != null && `agua ${num(cond.agua, 1)} °C`, cond.luna].filter(Boolean).join(' · '))}</span>` : ''}
               ${c.notas ? `<span class="small">${esc(c.notas)}</span>` : ''}
@@ -699,12 +835,13 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
       : ''}
 
     <section class="card">
-      <h3>Copia de seguridad</h3>
-      <p class="small muted">El diario se guarda solo en este móvil. Si borras los datos del navegador, se pierde: descarga una copia de vez en cuando.</p>
+      <h3>Tus datos</h3>
+      <p class="small muted">El diario se guarda solo en este móvil, en el almacenamiento del navegador: no se envía a ningún servidor. Si borras los datos del navegador, se pierde: descarga una copia de vez en cuando. La copia es un archivo JSON con tus capturas, incluidas las fotos en miniatura.</p>
       <div class="row">
         <button type="button" class="btn" id="btn-exportar" ${lista.length ? '' : 'disabled'}>Descargar copia</button>
         <label class="btn" for="file-importar">Cargar copia</label>
         <input type="file" id="file-importar" accept="application/json,.json" hidden>
+        <button type="button" class="btn danger" id="btn-borrar-diario" ${lista.length ? '' : 'disabled'}>Borrar todo el diario</button>
       </div>
     </section>
   </div>`;
@@ -789,6 +926,7 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
     if (pe) {
       aviso.innerHTML += `<div class="row small"><span>Peso estimado para ${num(v, 1)} cm: <strong>≈ ${num(pe >= 1000 ? Math.round(pe / 10) * 10 : Math.round(pe))} g</strong> (fórmula talla-peso de <a href="${esc(ficha.lwr.fuente)}" target="_blank" rel="noopener">FishBase</a>)</span><button type="button" class="btn" id="usar-peso">Usar este peso</button></div>`;
       aviso.querySelector('#usar-peso').addEventListener('click', () => {
+        form.querySelector('#mas-datos').open = true;
         form.querySelector('#c-peso').value = Math.round(pe);
         pesoEsEstimado = true;
       });
@@ -845,6 +983,22 @@ export function renderDiario(el, { zonaPreseleccionada = null, alCambiar } = {})
     })
   );
   el.querySelector('#btn-exportar')?.addEventListener('click', () => diario.exportar());
+  el.querySelector('#btn-borrar-diario')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget;
+    if (b.dataset.confirmar) {
+      diario.borrarTodo();
+      alCambiar && alCambiar('Diario borrado de este móvil');
+    } else {
+      b.dataset.confirmar = '1';
+      b.textContent = '¿Seguro? Pulsa otra vez para borrarlo todo';
+      setTimeout(() => {
+        if (b.isConnected) {
+          delete b.dataset.confirmar;
+          b.textContent = 'Borrar todo el diario';
+        }
+      }, 4000);
+    }
+  });
   el.querySelector('#file-importar')?.addEventListener('change', async (ev) => {
     const f = ev.target.files?.[0];
     if (!f) return;
